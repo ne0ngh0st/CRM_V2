@@ -183,7 +183,10 @@ class EquipeQuadroSegmentosTest extends TestCase
             [['codigo' => $americo, 'nome' => 'Americo'], ['codigo' => $sandra, 'nome' => 'Sandra']],
             $quadro['equipes'],
         );
+        // ⚠️ `pessoas` vem ordenada pelo NOME, e os vendedores daqui nascem com nome
+        // aleatório da factory: sem o ksort a ordem mudava de rodada para rodada.
         $porCodigo = collect($quadro['pessoas'])->pluck('equipe', 'codVendedor')->all();
+        ksort($porCodigo);
         $this->assertSame(['000111' => $americo, '000222' => $sandra], $porCodigo);
     }
 
