@@ -15,15 +15,18 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const form = useForm({
-    data_agendamento: '',
-    observacao: '',
-});
+const VAZIO = { data_agendamento: '', observacao: '' };
 
+const form = useForm({ ...VAZIO });
+
+// ⚠️ Não usar só `form.reset()`: após envio com sucesso o Inertia adota os valores
+// enviados como padrão, e o modal abria com o agendamento anterior preenchido
+// (mesmo caso do AgendarLigacaoModal da Carteira).
 watch(
     () => props.show,
     (mostrando) => {
         if (mostrando) {
+            form.defaults({ ...VAZIO });
             form.reset();
             form.clearErrors();
         }

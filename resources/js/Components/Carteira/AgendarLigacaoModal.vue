@@ -15,15 +15,19 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const form = useForm({
-    data_agendamento: '',
-    observacao: '',
-});
+const VAZIO = { data_agendamento: '', observacao: '' };
 
+const form = useForm({ ...VAZIO });
+
+// ⚠️ Não usar `form.reset()` aqui: depois de um envio com sucesso o Inertia grava os
+// valores ENVIADOS como novos padrões do form, e o reset passaria a devolver a data e a
+// observação do agendamento anterior. O modal abria preenchido para o próximo cliente e
+// um "Agendar" sem conferir duplicava o agendamento. `defaults()` explícito zera de vez.
 watch(
     () => props.show,
     (mostrando) => {
         if (mostrando) {
+            form.defaults({ ...VAZIO });
             form.reset();
             form.clearErrors();
         }
