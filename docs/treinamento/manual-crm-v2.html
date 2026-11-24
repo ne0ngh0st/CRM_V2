@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual do PALMA CRM</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --navy:#0F3A69; --teal:#005A6F; --cyan:#00A9CE; --amber:#ff8f00; --cinza:#C8C9C7; --texto:#1f2933; --suave:#5b6670; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--texto); font-size: 10.5pt; line-height: 1.5; margin: 0; background:#fff; }
+  h1, h2, h3 { color: var(--navy); line-height: 1.25; }
+  h2 { font-size: 16pt; border-bottom: 3px solid var(--cyan); padding-bottom: 4px; margin: 26px 0 10px; break-after: avoid; page-break-after: avoid; }
+  h2 + * { break-before: avoid; }
+  h3 { font-size: 12pt; color: var(--teal); margin: 14px 0 5px; break-after: avoid; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 12px 0 4px; color: var(--navy); break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 5px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid #dde1e4; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7f8; }
+  @page :first { margin: 0; }
+  .capa { height: 296mm; display: flex; flex-direction: column; justify-content: space-between; background: var(--navy); color: #fff; padding: 30mm 22mm; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .capa h1 { color: #fff; font-size: 34pt; margin: 0 0 10px; }
+  .capa .sub { font-size: 15pt; color: var(--cyan); }
+  .capa .faixa { height: 6px; width: 90px; background: var(--amber); margin: 18px 0; }
+  .capa .rodape { font-size: 10pt; color: #c9d6e3; }
+  .sumario { page-break-before: always; break-before: page; }
+  .sumario h2 { page-break-before: auto; break-before: auto; }
+  .sumario ol { columns: 2; column-gap: 24px; font-size: 10.5pt; }
+  .sumario li { break-inside: avoid; }
+  .dica, .atencao, .regra { border-left: 4px solid; padding: 7px 10px; margin: 8px 0 12px; border-radius: 0 4px 4px 0; break-inside: avoid; font-size: 10pt; }
+  .dica { border-color: var(--cyan); background: #e8f7fb; }
+  .atencao { border-color: var(--amber); background: #fff4e5; }
+  .regra { border-color: var(--teal); background: #e7f1f3; }
+  .dica b:first-child, .atencao b:first-child, .regra b:first-child { color: var(--navy); }
+  .passos { counter-reset: p; list-style: none; padding-left: 0; }
+  .passos li { counter-increment: p; position: relative; padding-left: 30px; margin-bottom: 6px; }
+  .passos li::before { content: counter(p); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 9pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .tag { display: inline-block; font-size: 8.5pt; padding: 0 6px; border-radius: 3px; background: #eef1f3; border: 1px solid #d3d9de; color: var(--suave); white-space: nowrap; }
+  .perfil { display: inline-block; font-size: 8.5pt; padding: 1px 7px; border-radius: 10px; background: var(--teal); color: #fff; margin-left: 6px; vertical-align: middle; font-weight: 600; }
+  .ok { color: #15803d; font-weight: 600; } .warn { color: #b45309; font-weight: 600; } .danger { color: #b91c1c; font-weight: 600; }
+  kbd { font-family: inherit; font-size: 9pt; background: #f1f3f5; border: 1px solid #ccd2d7; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  figure.print { margin: 8px auto 14px; break-inside: avoid; page-break-inside: avoid; }
+  /* Print estreito (celular): imagem à esquerda, legenda à direita, para não ocupar meia página. */
+  figure.print.lateral { display: grid; grid-template-columns: var(--larg) 1fr; column-gap: 16px; align-items: start; max-width: none; }
+  figure.print.lateral .moldura { grid-row: 1 / span 2; }
+  figure.print.lateral figcaption { margin-top: 0; }
+  figure.print.lateral ol.legenda { columns: 1; font-size: 9.5pt; }
+  .limpa { clear: both; }
+  /* Título + abertura + figura não se separam: sem isso o título fica órfão no pé da página. */
+  .junto { break-inside: avoid; page-break-inside: avoid; }
+  figure.print .moldura { position: relative; border: 1px solid #cfd6dc; border-radius: 4px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  figure.print .moldura img { display: block; width: 100%; height: auto; }
+  figure.print .moldura svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  figure.print figcaption { font-size: 9pt; color: var(--suave); margin: 5px 0 4px; font-style: italic; }
+  ol.legenda { list-style: none; padding: 0; margin: 0; font-size: 9pt; columns: 2; column-gap: 18px; }
+  ol.legenda li { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 3px; break-inside: avoid; }
+  ol.legenda .num { flex: 0 0 18px; height: 18px; border-radius: 50%; background: var(--amber); color: #fff; font-weight: 700; font-size: 8.5pt; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  @media screen { body { max-width: 210mm; margin: 0 auto; padding: 18mm 16mm; } .capa { margin: -18mm -16mm 0; } }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <div>
+    <img src="../../public/images/autopel-logo-white.png" alt="Autopel" style="height:46px">
+  </div>
+  <div>
+    <h1>Manual do PALMA CRM</h1>
+    <div class="faixa"></div>
+    <div class="sub">Guia completo de uso para vendedores, representantes, venda interna, assistentes, supervisores e diretoria</div>
+  </div>
+  <div class="rodape">
+    crm.autopel.online · Versão de novembro de 2026<br>
+    Autopel Soluções — uso interno
+  </div>
+</section>
+
+<section class="sumario">
+  <h2>Sumário</h2>
+  <ol>
+    <li>Primeiros passos</li>
+    <li>Perfis e o que cada um enxerga</li>
+    <li>Navegação, filtros e celular</li>
+    <li>Painel (Início)</li>
+    <li>Carteira de clientes</li>
+    <li>Ficha do cliente</li>
+    <li>Contatos, agenda e observações</li>
+    <li>Cartão CNPJ e situação na Receita</li>
+    <li>Leads e funil de vendas</li>
+    <li>Orçamentos</li>
+    <li>Do orçamento ao pedido</li>
+    <li>Pedidos em aberto e emitidos</li>
+    <li>Cadastros (bobina, etiqueta, cliente, lead)</li>
+    <li>Catálogo: Tabela de Preços, Facas e Cotação</li>
+    <li>Visão Gestor: Equipe, Segmentos, Observações e Metas</li>
+    <li>Visão Diretor</li>
+    <li>Intranet</li>
+    <li>Notificações e e-mails automáticos</li>
+    <li>Exportar para Excel e Meus downloads</li>
+    <li>Perfil e senha</li>
+    <li>Assistente (IA)</li>
+    <li>Regras de negócio que parecem erro</li>
+    <li>Perguntas frequentes</li>
+    <li>Glossário</li>
+  </ol>
+  <div class="regra" style="margin-top:20px"><b>Duas regras que valem para o sistema inteiro.</b> (1) O CRM é um <b>espelho do TOTVS</b> para clientes, pedidos, notas e produtos: o que é cadastro do cliente se corrige no TOTVS, nunca no CRM. (2) Os números do CRM contam <b>até ontem</b> (último dia fechado), porque os relatórios do TOTVS são carregados ao longo do dia.</div>
+</section>
+
+<!-- 1 -->
+<h2 style="break-before: page; page-break-before: always; margin-top: 0">1. Primeiros passos</h2>
+<h3>Acessar o sistema</h3>
+<ol class="passos">
+  <li>Abra <b>https://crm.autopel.online</b> no navegador (Chrome ou Edge, no computador ou no celular).</li>
+  <li>Entre com seu <b>e-mail corporativo</b> e a senha.</li>
+  <li>Você cai no <b>Painel</b> (Início), com os números do seu escopo.</li>
+</ol>
+<ul>
+  <li>Não existe cadastro público: o usuário é criado pelo administrador, na tela Equipe.</li>
+  <li><b>Esqueceu a senha?</b> Use o link <i>Esqueci minha senha</i> na tela de login. O link de troca chega no seu e-mail.</li>
+  <li>Usuário desativado não consegue entrar. Fale com o administrador.</li>
+</ul>
+<div class="dica"><b>Dica:</b> no celular, use "Adicionar à tela inicial" no menu do navegador. O CRM abre como um aplicativo, com o ícone da Autopel.</div>
+
+<h3>O que tem em cada lugar da tela</h3>
+<table>
+  <tr><th style="width:30%">Onde</th><th>O que é</th></tr>
+  <tr><td>Barra superior</td><td>Menu principal (Início, Visão Gestor, Carteira, Pedidos, Orçamentos, Cadastros, Catálogo).</td></tr>
+  <tr><td>Sino</td><td>Notificações em tempo real (orçamento para aprovar, lead novo, planilha pronta…).</td></tr>
+  <tr><td>Foto (canto direito)</td><td>Menu do usuário: Perfil, Notificações, Meus downloads, Assistente, Sair.</td></tr>
+  <tr><td>Alternador no topo</td><td>Para quem tem equipe: <b>Equipe / Minha carteira</b> (ou <b>Empresa / Minha carteira</b> para admin e diretor).</td></tr>
+  <tr><td>Cabeçalho escuro da página</td><td>Título, contagem e a barra cinza de <b>filtros</b> da tela.</td></tr>
+</table>
+
+<!-- 2 -->
+<h2>2. Perfis e o que cada um enxerga</h2>
+<p>O que aparece em cada tela depende do <b>perfil</b> e do <b>código de vendedor</b> do TOTVS. Ninguém precisa escolher nada: o escopo vem do usuário logado.</p>
+<table>
+  <tr><th style="width:22%">Perfil</th><th>Enxerga</th><th style="width:32%">Pode fazer</th></tr>
+  <tr><td><b>Vendedor</b></td><td>Só a própria carteira: clientes, leads, pedidos e orçamentos do próprio código.</td><td>Contatos, agenda, orçamentos, cadastros, observações.</td></tr>
+  <tr><td><b>Representante</b></td><td>Igual ao vendedor. Atende o segmento Supermercadista.</td><td>Igual ao vendedor.</td></tr>
+  <tr><td><b>Venda interna</b></td><td>A carteira do código da venda interna (conta compartilhada do time interno).</td><td>Igual ao vendedor.</td></tr>
+  <tr><td><b>Assistente</b></td><td>Usa o código do gestor que apoia. Alterna entre <b>Minha carteira</b> (o código do gestor, padrão ao entrar) e <b>Equipe</b>.</td><td>Igual ao vendedor, e pede cadastros <b>em nome</b> de alguém da equipe.</td></tr>
+  <tr><td><b>Supervisor</b></td><td>Alterna entre <b>Equipe</b> (só a equipe) e <b>Minha carteira</b> (os clientes do próprio código). Filtra por vendedor da equipe.</td><td>Aprova orçamentos de 10% a 15% de desconto; Visão Gestor; Intranet.</td></tr>
+  <tr><td><b>Diretor</b></td><td>A empresa inteira, com filtros de Direção, Supervisão e Vendedor. Alterna <b>Empresa / Minha carteira</b>.</td><td>Aprova orçamentos acima de 15%; edita metas; segmentos; Intranet.</td></tr>
+  <tr><td><b>Admin</b></td><td>Tudo.</td><td>Cria usuários, simula usuário, configura o sistema.</td></tr>
+  <tr><td><b>Cadastro</b></td><td>Só a tela de Cadastros (as próprias solicitações).</td><td>Pede cadastro de bobina, etiqueta e cliente.</td></tr>
+</table>
+<div class="atencao"><b>Atenção:</b> a "Equipe" do supervisor é quem tem o código dele como supervisor no TOTVS. Se um vendedor aparece na equipe errada, o ajuste é no cadastro da Equipe (admin/diretor) ou no TOTVS.</div>
+
+<!-- 3 -->
+<h2>3. Navegação, filtros e celular</h2>
+
+<h3>Menu principal</h3>
+<table>
+  <tr><th style="width:25%">Item</th><th>Submenus</th></tr>
+  <tr><td>Início</td><td>Painel com metas, evolução comercial, carteira, pedidos e orçamentos.</td></tr>
+  <tr><td>Visão Gestor <span class="tag">gestores</span></td><td>Equipe · Segmentos · Observações e ligações · Metas</td></tr>
+  <tr><td>Carteira</td><td>Clientes · Leads</td></tr>
+  <tr><td>Pedidos</td><td>Pedidos em aberto · Pedidos emitidos</td></tr>
+  <tr><td>Orçamentos</td><td>Lista, funil e novo orçamento</td></tr>
+  <tr><td>Cadastros</td><td>Quem cuida do cliente? · Bobina · Etiqueta · Cliente · Lead manual</td></tr>
+  <tr><td>Catálogo</td><td>Tabela de Preços · Catálogo de Facas · Cotação</td></tr>
+</table>
+
+
+<h3>Filtros de visão (gestores)</h3>
+<p>Nas telas de Painel, Carteira, Leads, Orçamentos e Pedidos, quem tem equipe vê seletores no topo:</p>
+<ul>
+  <li><b>Direção</b> <span class="tag">admin e diretor</span>: a diretoria (gerente no TOTVS) e todos abaixo dela.</li>
+  <li><b>Supervisão</b>: um supervisor e a equipe dele.</li>
+  <li><b>Vendedor</b>: uma pessoa só.</li>
+</ul>
+<p>Cada seletor recorta o de baixo: escolher uma diretoria deixa só os supervisores e vendedores dela. "Todas" volta ao escopo completo.</p>
+<div class="dica"><b>Dica:</b> os filtros ficam na URL. Copie o endereço e mande para alguém: a pessoa abre a mesma visão (dentro do que o perfil dela permite).</div>
+
+<h3>No celular</h3>
+
+<ul>
+  <li>Barra inferior com <b>Início, Carteira, Leads, Pedidos</b> e <b>Mais</b> (abre o resto do menu).</li>
+  <li>As tabelas viram <b>cartões</b>, um por linha, sem precisar arrastar para o lado.</li>
+  <li>Os filtros ficam recolhidos num botão "Filtros", com o número de filtros ativos.</li>
+  <li>Os botões de ligar e WhatsApp abrem direto o discador e o aplicativo.</li>
+</ul>
+<!--FIG:celular-->
+<figure class="print lateral" style="--larg:42mm">
+  <div class="moldura"><img src="prints/celular.png" alt="Carteira no celular"><svg viewBox="0 0 390 680" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-celular" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="21.6" y="312.6" width="346.9" height="58.9" rx="7.4" fill="none" stroke="#ff8f00" stroke-width="5.1"/><line x1="195.0" y1="254.1" x2="195.0" y2="299.8" stroke="#ff8f00" stroke-width="5.1" marker-end="url(#seta-celular)"/><circle cx="195.0" cy="229.0" r="25.1" fill="#ff8f00" stroke="#fff" stroke-width="3.1"/><text x="195.0" y="229.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="28.8" fill="#fff">1</text><rect x="243.6" y="511.6" width="113.9" height="27.9" rx="7.4" fill="none" stroke="#ff8f00" stroke-width="5.1"/><line x1="185.1" y1="525.5" x2="230.8" y2="525.5" stroke="#ff8f00" stroke-width="5.1" marker-end="url(#seta-celular)"/><circle cx="160.0" cy="525.5" r="25.1" fill="#ff8f00" stroke="#fff" stroke-width="3.1"/><text x="160.0" y="525.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="28.8" fill="#fff">2</text><rect x="304.6" y="620.6" width="84.4" height="58.4" rx="7.4" fill="none" stroke="#ff8f00" stroke-width="5.1"/><line x1="346.8" y1="562.1" x2="346.8" y2="607.8" stroke="#ff8f00" stroke-width="5.1" marker-end="url(#seta-celular)"/><circle cx="346.8" cy="537.0" r="25.1" fill="#ff8f00" stroke="#fff" stroke-width="3.1"/><text x="346.8" y="537.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="28.8" fill="#fff">3</text></svg></div>
+  <figcaption>Carteira no celular</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Os filtros ficam recolhidos neste botão.</li><li><span class="num">2</span>Os números do card também filtram no celular.</li><li><span class="num">3</span>Mais: abre o resto do menu.</li></ol>
+</figure>
+<!--/FIG:celular-->
+
+
+
+<div class="limpa"></div>
+<!-- 4 -->
+<div class="junto">
+<h2>4. Painel (Início)</h2>
+<p>É a primeira tela depois do login. Mostra o retrato do seu escopo (você, sua equipe ou a empresa).</p>
+<!--FIG:painel-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/painel.png" alt="Painel (Início), visto por uma vendedora"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-painel" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="138.0" y="1.0" width="56.0" height="71.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="83.0" y1="36.5" x2="126.0" y2="36.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-painel)"/><circle cx="59.5" cy="36.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="59.5" y="36.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="755.0" y="526.0" width="164.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="700.0" y1="542.0" x2="743.0" y2="542.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-painel)"/><circle cx="676.5" cy="542.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="676.5" y="542.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="58.0" y="930.0" width="140.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="128.0" y1="875.0" x2="128.0" y2="918.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-painel)"/><circle cx="128.0" cy="851.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="128.0" y="851.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text><rect x="58.0" y="526.0" width="160.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="273.0" y1="542.0" x2="230.0" y2="542.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-painel)"/><circle cx="296.5" cy="542.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="296.5" y="542.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">4</text></svg></div>
+  <figcaption>Painel (Início), visto por uma vendedora</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Menu principal: cada item abre uma tela; os que têm seta abrem um submenu.</li><li><span class="num">2</span>Performance Comercial: meta do mês × realizado, com abas Venda e Faturamento.</li><li><span class="num">3</span>Evolução Comercial: mês a mês, ano atual × ano anterior.</li><li><span class="num">4</span>Carteira por Segmento: clique num número para abrir a Carteira já filtrada.</li></ol>
+</figure>
+<!--/FIG:painel-->
+</div>
+
+<table>
+  <tr><th style="width:28%">Card</th><th>O que mostra</th></tr>
+  <tr><td>Performance Comercial</td><td>Meta do mês × realizado, com abas <b>Venda</b> (padrão) e <b>Faturamento</b>. Tiles de pedidos e valor no mês e no ano.</td></tr>
+  <tr><td>Evolução Comercial</td><td>Tabela mês a mês do ano atual × ano anterior, com abas <b>Venda/Faturamento</b> e <b>Mês/Dia</b>. A aba Dia mostra o mês corrente dia a dia, com acumulado.</td></tr>
+  <tr><td>Carteira por Segmento</td><td>Clientes <b>Ativos</b>, <b>Perdendo</b> e <b>A trabalhar</b>, dentro e fora do seu segmento. Clicar num número abre a Carteira já filtrada.</td></tr>
+  <tr><td>Segmentos Atendidos</td><td>Clientes a trabalhar por segmento e o <b>potencial em caixas</b> (clientes a trabalhar × peso do segmento). Os segmentos que você atende vêm marcados.</td></tr>
+  <tr><td>Pedidos que Requerem Atenção</td><td>Pedidos em aberto, valor em aberto, atrasados, vencendo em 7 dias e valor em risco.</td></tr>
+  <tr><td>Orçamentos</td><td>Aprovados, rejeitados, aguardando supervisor/diretor e valor aprovado.</td></tr>
+  <tr><td>Ligações e Observações</td><td>Contatos do mês por canal (ligação, WhatsApp, e-mail, presencial), observações recentes e um campo para registrar observação por CNPJ.</td></tr>
+  <tr><td>Faixas de atalho</td><td><b>Intranet</b> (roxa, com o número de publicações não lidas) e <b>Power BI</b> (azul, só gestores).</td></tr>
+  <tr><td>Sugestões e melhorias</td><td>Mural para mandar ideias e problemas ao time do sistema.</td></tr>
+</table>
+
+<!--FIG:evolucao-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/evolucao.png" alt="Evolução Comercial"><svg viewBox="0 0 1440 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-evolucao" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="1158.0" y="39.0" width="65.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1103.0" y1="58.0" x2="1146.0" y2="58.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-evolucao)"/><circle cx="1079.5" cy="58.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1079.5" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="1343.0" y="39.0" width="47.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1288.0" y1="58.0" x2="1331.0" y2="58.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-evolucao)"/><circle cx="1264.5" cy="58.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1264.5" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="1254.0" y="134.0" width="137.0" height="47.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1199.0" y1="157.5" x2="1242.0" y2="157.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-evolucao)"/><circle cx="1175.5" cy="157.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1175.5" y="157.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Evolução Comercial</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Alterna entre Venda (pedidos emitidos) e Faturamento (notas).</li><li><span class="num">2</span>Aba Dia: o mês corrente dia a dia, com o acumulado.</li><li><span class="num">3</span>Coluna Acumulado: o total do ano até ontem.</li></ol>
+</figure>
+<!--/FIG:evolucao-->
+<div class="dica"><b>Dica:</b> cards com lista longa têm um botão para abrir os detalhes. O sistema lembra se você deixou aberto ou fechado.</div>
+<div class="regra"><b>Por que o número do Painel não bate com o de hoje?</b> Venda e faturamento contam até <b>ontem</b> (na segunda, até sexta). O pedido de hoje entra no próximo carregamento do TOTVS.</div>
+
+<!-- 5 -->
+<div class="junto">
+<h2>5. Carteira de clientes</h2>
+<p><b>Carteira → Clientes.</b> Lista os clientes do seu escopo, um por linha. Cliente com várias lojas mostra "N filiais" e abre as filiais ao clicar.</p>
+<!--FIG:carteira-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/carteira.png" alt="Carteira de clientes"><svg viewBox="0 0 1700 1250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-carteira" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="788.8" y="159.8" width="236.5" height="32.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="723.8" y1="176.0" x2="774.6" y2="176.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="696.0" cy="176.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="696.0" y="176.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">1</text><rect x="33.8" y="599.8" width="96.5" height="36.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="195.2" y1="618.0" x2="144.4" y2="618.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="223.0" cy="618.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="223.0" y="618.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">2</text><rect x="83.8" y="838.8" width="236.5" height="32.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="385.2" y1="855.0" x2="334.4" y2="855.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="413.0" cy="855.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="413.0" y="855.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">3</text><rect x="1454.8" y="891.8" width="185.5" height="68.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="1389.8" y1="926.0" x2="1440.6" y2="926.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="1362.0" cy="926.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="1362.0" y="926.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">4</text><rect x="1221.8" y="784.8" width="108.5" height="56.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="1156.8" y1="813.0" x2="1207.6" y2="813.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="1129.0" cy="813.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="1129.0" y="813.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">5</text><rect x="1607.8" y="719.8" width="44.5" height="44.5" rx="8.2" fill="none" stroke="#ff8f00" stroke-width="5.7"/><line x1="1542.8" y1="742.0" x2="1593.6" y2="742.0" stroke="#ff8f00" stroke-width="5.7" marker-end="url(#seta-carteira)"/><circle cx="1515.0" cy="742.0" r="27.8" fill="#ff8f00" stroke="#fff" stroke-width="3.4"/><text x="1515.0" y="742.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="32.0" fill="#fff">6</text></svg></div>
+  <figcaption>Carteira de clientes</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Filtros da lista: busca, estado, segmento, status, aderência e situação na Receita.</li><li><span class="num">2</span>Os números do card filtram a lista. Clique de novo para tirar o filtro.</li><li><span class="num">3</span>Cliente: razão social, CNPJ e, quando há, o número de filiais.</li><li><span class="num">4</span>Botões de ação: detalhes, cartão CNPJ, ligar, WhatsApp, e-mail, visita, agendar, orçamento e observação.</li><li><span class="num">5</span>Clique no cabeçalho da coluna para ordenar.</li><li><span class="num">6</span>Gerar Excel com os filtros ativos.</li></ol>
+</figure>
+<!--/FIG:carteira-->
+</div>
+
+
+<h3>Colunas</h3>
+<table>
+  <tr><th style="width:25%">Coluna</th><th>Significado</th></tr>
+  <tr><td>Cliente</td><td>Razão social, CNPJ e código. CNPJ em <span class="danger">vermelho</span> = empresa não ativa na Receita.</td></tr>
+  <tr><td>Grupo / Segmento</td><td>Grupo de vendas e segmento do cliente, vindos do TOTVS.</td></tr>
+  <tr><td>Capital / Porte</td><td>Capital social e porte (ME, EPP, Demais) segundo a Receita.</td></tr>
+  <tr><td>Status</td><td><span class="ok">Ativo</span>, <span class="warn">Perdendo</span> ou <span class="danger">A trabalhar</span>. Em "A trabalhar", clique na pill para registrar o <b>motivo da inatividade</b>.</td></tr>
+  <tr><td>Última compra</td><td>Data da última nota fiscal, considerando todas as filiais.</td></tr>
+  <tr><td>Último contato</td><td>Data e canal do último contato registrado (ligação, WhatsApp, e-mail ou visita).</td></tr>
+  <tr><td>Ações</td><td>Botões coloridos, explicados abaixo.</td></tr>
+</table>
+
+<h3>Botões de ação</h3>
+<table>
+  <tr><th style="width:28%">Botão</th><th>O que faz</th></tr>
+  <tr><td>Ver detalhes (cinza)</td><td>Abre a ficha do cliente.</td></tr>
+  <tr><td>Ligar (verde)</td><td>Registra o contato e abre o discador.</td></tr>
+  <tr><td>WhatsApp (verde WhatsApp)</td><td>Registra e abre a conversa numa aba nova. Desabilitado se o telefone não tem DDD.</td></tr>
+  <tr><td>E-mail (teal)</td><td>Registra e abre o e-mail. Desabilitado se o cliente não tem e-mail.</td></tr>
+  <tr><td>Presencial</td><td>Registra uma visita feita ao cliente.</td></tr>
+  <tr><td>Agendar (cyan)</td><td>Marca uma ligação para uma data; aparece no Calendário e no sino no dia.</td></tr>
+  <tr><td>Orçamento (navy)</td><td>Abre um orçamento novo já preenchido com o cliente.</td></tr>
+  <tr><td>Observação (âmbar)</td><td>Abre o histórico de observações do cliente e um campo para escrever.</td></tr>
+  <tr><td>Cartão CNPJ (navy)</td><td>Abre o cartão da Receita Federal (capítulo 8).</td></tr>
+</table>
+
+<h3>Filtros</h3>
+<ul>
+  <li><b>Busca</b> por razão social, nome fantasia, CNPJ ou código.</li>
+  <li><b>Status</b> (Ativo, Perdendo, A trabalhar), <b>Estado</b>, <b>Segmento</b>, <b>Aderência</b> (dentro/fora do seu segmento) e <b>Receita: CNPJ irregular</b>.</li>
+  <li>Os <b>números do card no topo</b> também filtram: clique em "A trabalhar" e a lista mostra só esses clientes. O número clicado fica destacado com um ✕; clique de novo para tirar o filtro.</li>
+  <li>Clique no <b>cabeçalho da coluna</b> para ordenar (nome, última compra, último contato, estado).</li>
+</ul>
+
+<h3>Aba Calendário</h3>
+<p>Grade do mês com as ligações agendadas e a lista das próximas. Em cada agendamento: marcar como <b>realizado</b> ou <b>cancelado</b>.</p>
+
+<h3>Mapa da Carteira</h3>
+<p>Mostra no mapa onde estão os clientes do escopo, por estado ou cidade, com a quebra por status.</p>
+
+<div class="atencao"><b>O CRM não edita, transfere nem exclui cliente.</b> Endereço, telefone, vendedor responsável e inativação são feitos no TOTVS e chegam ao CRM pela sincronização.</div>
+
+<!-- 6 -->
+<div class="junto">
+<h2>6. Ficha do cliente</h2>
+<p>Botão <b>Ver detalhes</b> na linha. Todos os perfis acessam, sempre dentro da própria carteira.</p>
+<!--FIG:ficha-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/ficha.png" alt="Ficha do cliente"><svg viewBox="0 0 1440 1050" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-ficha" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="58.0" y="236.0" width="122.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="235.0" y1="252.0" x2="192.0" y2="252.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-ficha)"/><circle cx="258.5" cy="252.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="258.5" y="252.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="1042.0" y="153.0" width="104.0" height="27.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="987.0" y1="166.5" x2="1030.0" y2="166.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-ficha)"/><circle cx="963.5" cy="166.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="963.5" y="166.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="58.0" y="545.0" width="146.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="259.0" y1="561.0" x2="216.0" y2="561.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-ficha)"/><circle cx="282.5" cy="561.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="282.5" y="561.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Ficha do cliente</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Dados cadastrais (espelho do TOTVS) e o botão "Verificar cartão CNPJ".</li><li><span class="num">2</span>Números do cliente: pedidos, volume total, ticket médio e última compra.</li><li><span class="num">3</span>Histórico de pedidos: clique na linha para ver os itens.</li></ol>
+</figure>
+<!--/FIG:ficha-->
+</div>
+
+<ul>
+  <li><b>Dados cadastrais</b>: razão social, CNPJ, endereço, contato, segmento, grupo, vendedor e o botão "Verificar cartão CNPJ".</li>
+  <li><b>KPIs</b>: volume total comprado, número de pedidos, ticket médio, última compra, status e aderência.</li>
+  <li><b>Histórico de pedidos</b>: clique na linha do pedido para ver os itens (produto, quantidade, valor).</li>
+  <li><b>Observações</b> do cliente.</li>
+</ul>
+
+<!-- 7 -->
+<h2>7. Contatos, agenda e observações</h2>
+<h3>Registro de contato</h3>
+<p>Todo clique em Ligar, WhatsApp, E-mail ou Presencial vira um contato registrado. Ele alimenta:</p>
+<ul>
+  <li>a coluna <b>Último contato</b> da Carteira;</li>
+  <li>o card de <b>Ligações e Observações</b> do Painel (com a quebra por canal);</li>
+  <li>a tela <b>Observações e ligações</b> do gestor;</li>
+  <li>o funil de leads (registrar contato num lead Novo o leva para Em contato).</li>
+</ul>
+<div class="regra"><b>Observação não conta como contato.</b> Ela é uma anotação interna; "Último contato" só muda quando você efetivamente fala com o cliente.</div>
+
+<h3>Observações</h3>
+<ul>
+  <li>Todos os perfis podem escrever observação em cliente ou lead.</li>
+  <li>Observação é de mão única: não tem resposta nem exclusão.</li>
+  <li>Quando outra pessoa escreve em cliente da sua carteira, você recebe aviso no sino.</li>
+  <li>No Painel, as observações recentes podem ser <b>fixadas</b> no topo.</li>
+</ul>
+
+<h3>Agendamentos</h3>
+<p>Botão Agendar na Carteira ou nos Leads. No dia, o sino avisa. Marque como realizado ou cancelado no Calendário.</p>
+
+<!-- 8 -->
+<h2>8. Cartão CNPJ e situação na Receita</h2>
+<p>O botão de crachá (Carteira, Leads e "Quem cuida do cliente?") abre o cartão da Receita Federal:</p>
+<ul>
+  <li><b>Situação cadastral</b> em destaque: <span class="ok">ATIVA</span>, <span class="warn">SUSPENSA / INAPTA</span>, <span class="danger">BAIXADA / NULA</span>.</li>
+  <li>Data de abertura, porte, natureza jurídica, Simples/MEI, capital social, atividades (CNAE), endereço e contato na Receita.</li>
+  <li>Bloco âmbar com o que <b>difere do TOTVS</b> (razão social, CEP, município, UF). Nos leads, compara com o que foi digitado no lead.</li>
+</ul>
+<h3>CNPJ em vermelho na Carteira</h3>
+<p>Significa que a empresa não está ativa na Receita. Passe o mouse para ver a situação e a data; clique para abrir o cartão.</p>
+<div class="atencao"><b>Quem inativa cliente é o Cadastro, no TOTVS.</b> O botão "Solicitar inativação" dentro do cartão envia o pedido ao Cadastro numa lista diária. Ele pode aparecer como <i>em manutenção</i> enquanto estiver desligado.</div>
+
+<!-- 9 -->
+<h2>9. Leads e funil de vendas</h2>
+<p><b>Carteira → Leads.</b> Leads são empresas que ainda não compram da Autopel.</p>
+<h3>De onde vêm os leads</h3>
+<table>
+  <tr><th style="width:25%">Origem</th><th>Como entra</th></tr>
+  <tr><td>Prospecção</td><td>Planilhas por segmento importadas pelo time comercial. Só entra CNPJ <b>ativo na Receita</b> e que ainda não é cliente.</td></tr>
+  <tr><td>Site</td><td>Formulário "Fale Conosco" do site. A mensagem do cliente vira observação no lead, e o dono do lead é avisado no sino.</td></tr>
+  <tr><td>Manual</td><td>Cadastrado pelo vendedor em Cadastros → Lead manual.</td></tr>
+</table>
+
+<div class="junto">
+<h3>O funil (quadro)</h3>
+<p>Colunas: <b>Novo → Em contato → Orçamento → Negociação</b>, mais a coluna <b>Outros</b>.</p>
+<!--FIG:funil-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/funil.png" alt="Funil de leads"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-funil" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="45.0" y="501.0" width="49.0" height="31.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="149.0" y1="516.5" x2="106.0" y2="516.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-funil)"/><circle cx="172.5" cy="516.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="172.5" y="516.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="55.0" y="543.0" width="217.0" height="30.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="327.0" y1="558.0" x2="284.0" y2="558.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-funil)"/><circle cx="350.5" cy="558.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="350.5" y="558.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="1129.0" y="501.0" width="134.0" height="31.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1074.0" y1="516.5" x2="1117.0" y2="516.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-funil)"/><circle cx="1050.5" cy="516.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1050.5" y="516.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Funil de leads</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Cada coluna é uma etapa, com a quantidade de leads.</li><li><span class="num">2</span>Card do lead: dias parado na etapa e botões de mover, ganho e perdido.</li><li><span class="num">3</span>Outros: o que chegou como lead e não é venda (SAC, licitação, currículo).</li></ol>
+</figure>
+<!--/FIG:funil-->
+</div>
+
+<ul>
+  <li><b>Mover</b>: botão de seta no card, arrastar (no computador), ou automático.</li>
+  <li><b>Automático</b>: registrar contato leva de Novo para Em contato; criar orçamento leva para Orçamento. O sistema <b>nunca volta</b> uma etapa sozinho.</li>
+  <li><b>Ganho</b> e <b>Perdido</b> tiram o card do quadro. Perdido pede o motivo.</li>
+  <li><b>Outros</b> é para o que não é venda: SAC, licitação, currículo, fornecedor. O botão ↩ devolve o lead para Novo.</li>
+  <li>O card mostra há quantos dias está <b>parado</b> na etapa; os mais parados ficam no topo.</li>
+</ul>
+
+<div class="junto">
+<h3>Lista (tabela)</h3>
+<p>Mesmos botões de contato da Carteira, mais excluir lead e ver os dados recebidos do site. Filtros por etapa, origem, segmento e busca por nome, CNPJ, e-mail ou telefone.</p>
+<!--FIG:leads-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/leads.png" alt="Leads em lista"><svg viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-leads" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="899.0" y="180.0" width="165.0" height="30.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="844.0" y1="195.0" x2="887.0" y2="195.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-leads)"/><circle cx="820.5" cy="195.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="820.5" y="195.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="204.0" y="338.0" width="76.0" height="44.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="149.0" y1="360.0" x2="192.0" y2="360.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-leads)"/><circle cx="125.5" cy="360.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="125.5" y="360.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="1275.0" y="500.0" width="104.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1220.0" y1="519.0" x2="1263.0" y2="519.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-leads)"/><circle cx="1196.5" cy="519.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1196.5" y="519.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Leads em lista</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Filtro pela etapa do funil.</li><li><span class="num">2</span>Aba Funil: o mesmo conteúdo em quadro.</li><li><span class="num">3</span>Ações do lead: cartão CNPJ, observação e excluir.</li></ol>
+</figure>
+<!--/FIG:leads-->
+</div>
+
+<div class="dica"><b>Dica:</b> lead que vira cliente no TOTVS some da prospecção na próxima importação e passa a aparecer na Carteira.</div>
+
+<!-- 10 -->
+<h2>10. Orçamentos</h2>
+<h3>Criar um orçamento</h3>
+<ol class="passos">
+  <li>Clique em <b>Novo orçamento</b> na tela Orçamentos, ou em <b>Criar orçamento</b> na linha do cliente/lead (já vem preenchido).</li>
+  <li>Busque o cliente por CNPJ ou razão social (busca em clientes e leads).</li>
+  <li>Preencha <b>Tipo de venda</b> (consumo, revenda ou serviço) e a <b>Condição de pagamento</b> (lista oficial do Protheus). Os dois são obrigatórios.</li>
+  <li>Escolha <b>Faturamento: Produto ou Serviço</b>. Produto tem IPI de 3,25% embutido no preço; etiqueta nunca tem IPI.</li>
+  <li>Adicione os itens: busque o produto pelo código ou descrição. O preço de tabela vem do cadastro e não é editável.</li>
+  <li>Revise frete, validade, prazo de produção e observações. Salve.</li>
+</ol>
+<p>A tela imita a folha do orçamento; o PDF sai igual (botão <b>Ver PDF</b>).</p>
+<!--FIG:orcamento-novo-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/orcamento-novo.png" alt="Novo orçamento"><svg viewBox="0 0 1440 1250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-orcamento-novo" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="186.0" y="332.0" width="462.0" height="48.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="131.0" y1="356.0" x2="174.0" y2="356.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamento-novo)"/><circle cx="107.5" cy="356.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="107.5" y="356.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="727.0" y="640.0" width="213.0" height="28.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="672.0" y1="654.0" x2="715.0" y2="654.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamento-novo)"/><circle cx="648.5" cy="654.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="648.5" y="654.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="727.0" y="522.0" width="213.0" height="28.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="672.0" y1="536.0" x2="715.0" y2="536.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamento-novo)"/><circle cx="648.5" cy="536.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="648.5" y="536.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text><rect x="149.0" y="812.0" width="1128.0" height="43.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="94.0" y1="833.5" x2="137.0" y2="833.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamento-novo)"/><circle cx="70.5" cy="833.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="70.5" y="833.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">4</text></svg></div>
+  <figcaption>Novo orçamento</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Busque o cliente por CNPJ ou razão social (clientes e leads).</li><li><span class="num">2</span>Tipo de venda: consumo, revenda ou serviço (obrigatório).</li><li><span class="num">3</span>Forma de pagamento: a lista oficial do Protheus (obrigatória).</li><li><span class="num">4</span>Itens do orçamento: busque o produto por código ou descrição.</li></ol>
+</figure>
+<!--/FIG:orcamento-novo-->
+
+
+<h3>Aprovação de margem</h3>
+<table>
+  <tr><th>Maior desconto entre os itens</th><th>Quem aprova</th></tr>
+  <tr><td>Até 10%</td><td>Aprova sozinho</td></tr>
+  <tr><td>De 10% a 15%</td><td>Supervisor do vendedor</td></tr>
+  <tr><td>Acima de 15%</td><td>Diretor</td></tr>
+</table>
+<p>Quem aprova recebe aviso no sino e aprova ou rejeita (com motivo) na lista. Diretor e supervisor podem aprovar todos da fila de uma vez.</p>
+
+<h3>Aceite do cliente</h3>
+<p>Depois de mandar o orçamento, o vendedor registra a resposta do cliente: <b>aprovado</b> ou <b>recusado</b> (motivo: preço, prazo, concorrente, desistiu, sem retorno ou outro). <b>Editar o orçamento zera o aceite</b>, porque o cliente aceitou outro documento.</p>
+
+<div class="junto">
+<h3>O funil de orçamentos</h3>
+<p>No topo da tela, cada orçamento cai em <b>uma</b> etapa: Aguardando margem → Aguardando cliente → Pronto para pedido → Virou pedido, mais Perdido. Clique numa etapa para filtrar a lista.</p>
+<!--FIG:orcamentos-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/orcamentos.png" alt="Lista de orçamentos"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-orcamentos" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="57.0" y="278.0" width="140.0" height="27.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="252.0" y1="291.5" x2="209.0" y2="291.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamentos)"/><circle cx="275.5" cy="291.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="275.5" y="291.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="1249.0" y="418.0" width="142.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1194.0" y1="437.0" x2="1237.0" y2="437.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamentos)"/><circle cx="1170.5" cy="437.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1170.5" y="437.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="679.0" y="475.0" width="181.0" height="47.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="624.0" y1="498.5" x2="667.0" y2="498.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamentos)"/><circle cx="600.5" cy="498.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="600.5" y="498.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text><rect x="846.0" y="475.0" width="138.0" height="47.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="791.0" y1="498.5" x2="834.0" y2="498.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamentos)"/><circle cx="767.5" cy="498.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="767.5" y="498.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">4</text><rect x="1260.0" y="515.0" width="119.0" height="66.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1205.0" y1="548.0" x2="1248.0" y2="548.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-orcamentos)"/><circle cx="1181.5" cy="548.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1181.5" y="548.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">5</text></svg></div>
+  <figcaption>Lista de orçamentos</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Funil de orçamentos: cada etapa mostra quantidade e valor, e filtra a lista ao clicar.</li><li><span class="num">2</span>Novo orçamento.</li><li><span class="num">3</span>Margem: aprovação interna do desconto (supervisor ou diretor).</li><li><span class="num">4</span>Cliente: o aceite que o vendedor registra.</li><li><span class="num">5</span>Ações: PDF, editar, copiar, resposta do cliente e transformar em pedido.</li></ol>
+</figure>
+<!--/FIG:orcamentos-->
+</div>
+
+
+<h3>Outras ações</h3>
+<ul>
+  <li><b>Copiar</b>: cria um orçamento novo com os mesmos dados.</li>
+  <li><b>Editar</b> e <b>Excluir</b> (o dono, ou admin/diretor).</li>
+  <li><b>Calculadora de etiqueta</b> e <b>Matéria-prima</b> <span class="tag">admin</span>: custo por m² e preço sugerido.</li>
+</ul>
+
+<!-- 11 -->
+<h2>11. Do orçamento ao pedido</h2>
+<p>O botão <b>Transformar em pedido</b> envia o orçamento ao Portal/SIC, que cria o pedido na fila de aprovação do TOTVS.</p>
+<ul>
+  <li>Só fica liberado com <b>margem aprovada</b> e <b>aceite do cliente</b>. Com o botão cinza, passe o mouse: ele diz o que falta.</li>
+  <li>O formulário pede a <b>data de entrega</b> e, no frete FOB, o código da transportadora.</li>
+  <li>A data que vale é a que o ERP devolver: ela pode ser ajustada.</li>
+  <li>O número do pedido aparece na coluna <b>Pedido</b>. Erros do Portal chegam pelo sino, com a mensagem.</li>
+</ul>
+<div class="atencao"><b>Atenção:</b> esse envio está em liberação gradual. Enquanto não estiver liberado para o seu perfil, o botão aparece desabilitado com "em breve".</div>
+
+<!-- 12 -->
+<h2>12. Pedidos em aberto e emitidos</h2>
+<div class="junto">
+<h3>Pedidos em aberto</h3>
+<p>Espelho do relatório de pedidos em aberto do TOTVS.</p>
+<!--FIG:pedidos-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/pedidos.png" alt="Pedidos em aberto"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-pedidos" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="1274.0" y="121.0" width="106.0" height="27.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1219.0" y1="134.5" x2="1262.0" y2="134.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-pedidos)"/><circle cx="1195.5" cy="134.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1195.5" y="134.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="746.0" y="173.0" width="234.0" height="30.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="691.0" y1="188.0" x2="734.0" y2="188.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-pedidos)"/><circle cx="667.5" cy="188.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="667.5" y="188.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="34.0" y="375.0" width="53.0" height="54.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="142.0" y1="402.0" x2="99.0" y2="402.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-pedidos)"/><circle cx="165.5" cy="402.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="165.5" y="402.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Pedidos em aberto</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Valor em risco: pedidos atrasados ou vencendo em 7 dias.</li><li><span class="num">2</span>Filtro pela etapa do pedido no TOTVS.</li><li><span class="num">3</span>Clique na seta para ver os itens do pedido.</li></ol>
+</figure>
+<!--/FIG:pedidos-->
+</div>
+
+<ul>
+  <li>KPIs: em aberto, valor em aberto, atrasados, vencendo em 7 dias e valor em risco.</li>
+  <li>Coluna <b>Etapa no TOTVS</b>: incluído na carga, separação, bloqueio (estoque, crédito, arte), liberado, WMS etc. Quando a etapa fica em branco, o texto original do TOTVS aparece ao abrir a linha.</li>
+  <li>Clique na linha para ver os itens.</li>
+  <li><b>Atrasado</b> = previsão de faturamento vencida. <b>Entrega prevista</b> é outra data: a chegada ao cliente.</li>
+</ul>
+<h3>Pedidos emitidos</h3>
+<p>Todos os pedidos emitidos no período (abertos e faturados), por mês e ano. Busca por número do pedido, cliente, CNPJ ou produto.</p>
+<div class="regra"><b>Pedido novo</b> só aparece depois do próximo carregamento do relatório de pedidos emitidos. <b>Faturamento parcial</b> mantém o pedido em aberto até faturar tudo. Pedido em aberto há mais de <b>180 dias</b> continua na lista, mas não conta como venda nas métricas.</div>
+
+<!-- 13 -->
+<h2>13. Cadastros</h2>
+<div class="junto">
+<h3>Quem cuida do cliente?</h3>
+<p>No topo da tela Cadastros. Busca por nome, nome fantasia, CNPJ ou código em <b>toda a empresa</b> e mostra quem é o vendedor e o supervisor responsáveis, inclusive solicitações de cadastro pendentes. Use antes de prospectar ou pedir cadastro, para não duplicar.</p>
+<!--FIG:cadastros-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/cadastros.png" alt="Cadastros"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-cadastros" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="58.0" y="267.0" width="164.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="277.0" y1="283.0" x2="234.0" y2="283.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-cadastros)"/><circle cx="300.5" cy="283.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="300.5" y="283.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="154.0" y="413.0" width="96.0" height="52.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="99.0" y1="439.0" x2="142.0" y2="439.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-cadastros)"/><circle cx="75.5" cy="439.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="75.5" y="439.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="240.0" y="413.0" width="106.0" height="52.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="185.0" y1="439.0" x2="228.0" y2="439.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-cadastros)"/><circle cx="161.5" cy="439.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="161.5" y="439.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text><rect x="17.0" y="413.0" width="147.0" height="52.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="219.0" y1="439.0" x2="176.0" y2="439.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-cadastros)"/><circle cx="242.5" cy="439.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="242.5" y="439.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">4</text></svg></div>
+  <figcaption>Cadastros</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Quem cuida do cliente? Busca em toda a empresa antes de prospectar ou pedir cadastro.</li><li><span class="num">2</span>Solicitação de bobina (vai ao PCP com a ficha em PDF).</li><li><span class="num">3</span>Solicitação de etiqueta.</li><li><span class="num">4</span>Cliente novo e lead manual.</li></ol>
+</figure>
+<!--/FIG:cadastros-->
+</div>
+
+<p>Com um CNPJ completo digitado, o botão <b>Cartão CNPJ na Receita</b> consulta mesmo empresas que não estão no CRM.</p>
+
+<h3>Solicitações</h3>
+<table>
+  <tr><th style="width:22%">Tipo</th><th>O que acontece</th></tr>
+  <tr><td>Bobina</td><td>O formulário monta o título do item no padrão do TOTVS e envia por e-mail ao <b>PCP</b> (cópia para Cadastro e para quem pediu), com a ficha em PDF anexada.</td></tr>
+  <tr><td>Etiqueta</td><td>Igual à bobina, com medidas, adesivo, metragem e saída de rolo (F1 a F4).</td></tr>
+  <tr><td>Cliente novo</td><td>E-mail ao <b>Cadastro de clientes</b> pedindo a criação no TOTVS.</td></tr>
+  <tr><td>Lead manual</td><td>Registro rápido de lead, sem e-mail.</td></tr>
+</table>
+<ul>
+  <li>Cada solicitação fica na lista da aba, com status, <b>Ficha em PDF</b>, <b>Enviar p/ Cadastro</b> (reenvio), <b>Copiar para formulário</b> e excluir.</li>
+  <li>Supervisor e assistente podem escolher <b>Solicitar em nome de</b> alguém da equipe.</li>
+</ul>
+
+<!-- 14 -->
+<h2>14. Catálogo</h2>
+<h3>Tabela de Preços</h3>
+<p>Consulta de produtos com preço de tabela, por código, descrição ou categoria (bobina, etiqueta, tag…). Aberta a todos.</p>
+<h3>Catálogo de Facas</h3>
+<p>Facas de corte por catálogo (balança, tags, rótulos, A4, lacres…) e medida, com as imagens dos recortes. Busca por medida (ex.: "60x80") ou tipo de recorte. O admin cadastra facas novas e imagens.</p>
+<h3>Cotação</h3>
+<ol class="passos">
+  <li><b>Nova cotação</b>: suba a lista do cliente (Excel ou CSV, do jeito que veio). Se tiver várias abas, escolha qual.</li>
+  <li>O sistema compara cada item com o <b>estoque de revenda</b> (data do relatório aparece no topo) e sugere o produto mais parecido.</li>
+  <li>Em <b>Conferir</b>, confirme item a item qual é o nosso produto, ou marque que não temos.</li>
+  <li>A conferência fica guardada: o mesmo item, na próxima cotação de qualquer pessoa, já vem resolvido.</li>
+  <li>Exporte o resultado em Excel.</li>
+</ol>
+<p>A coluna de custo aparece só para vendedor, supervisor, diretor e admin.</p>
+
+<!-- 15 -->
+<h2>15. Visão Gestor <span class="perfil">supervisor · diretor · admin</span></h2>
+<h3>Equipe</h3>
+<ul>
+  <li>Lista de usuários com perfil, códigos, supervisor, segmentos, último login e <b>online agora</b>.</li>
+  <li>Organograma gerado pelos códigos de supervisor e vendedor.</li>
+  <li>Admin/diretor: criar e editar usuário, trocar senha, ativar/desativar, mudar supervisor em massa, escolher quem recebe o <b>resumo diário por e-mail</b>.</li>
+  <li>Admin: <b>Ver o sistema como este usuário</b> (simulação). Uma faixa âmbar no topo mostra que você está simulando; "Encerrar simulação" volta ao seu usuário.</li>
+</ul>
+
+<!--FIG:equipe-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/equipe.png" alt="Equipe (Visão Gestor)"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-equipe" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="58.0" y="359.0" width="122.0" height="32.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="235.0" y1="375.0" x2="192.0" y2="375.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-equipe)"/><circle cx="258.5" cy="375.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="258.5" y="375.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="1220.0" y="508.0" width="158.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1165.0" y1="527.0" x2="1208.0" y2="527.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-equipe)"/><circle cx="1141.5" cy="527.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1141.5" y="527.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="158.0" y="298.0" width="127.0" height="48.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="103.0" y1="322.0" x2="146.0" y2="322.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-equipe)"/><circle cx="79.5" cy="322.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="79.5" y="322.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Equipe (Visão Gestor)</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Lista de usuários com perfil, códigos, supervisor e presença.</li><li><span class="num">2</span>Ações por usuário: editar, trocar senha, simular e ativar/desativar.</li><li><span class="num">3</span>Organograma gerado pelos códigos do TOTVS.</li></ol>
+</figure>
+<!--/FIG:equipe-->
+<h3>Segmentos</h3>
+<ul>
+  <li><b>Quem atende</b>: tabela de segmento × vendedor nas equipes internas.</li>
+  <li><b>Cadastro</b> <span class="tag">admin e diretor</span>: criar, renomear, ajustar o peso (0 a 20 caixas) e excluir segmento.</li>
+</ul>
+<h3>Observações e ligações</h3>
+<p>Atividade da equipe: ligações e observações do mês, última ligação e última observação de cada pessoa, e quem precisa de atenção.</p>
+<h3>Metas</h3>
+<ul>
+  <li>Ranking de meta × realizado por vendedor, com abas <b>Faturamento</b> e <b>Venda</b>.</li>
+  <li><b>Em aberto (hoje)</b> e <b>Falta vender</b> = meta de faturamento − faturado até ontem − pedidos em aberto que podem faturar no mês.</li>
+  <li>Admin/diretor veem uma tabela por equipe, com subtotal, e editam as metas.</li>
+  <li>Mês fechado mostra "—" em aberto e falta vender: a carteira é um retrato de hoje.</li>
+</ul>
+<!--FIG:metas-->
+<figure class="print" style="max-width:165mm">
+  <div class="moldura"><img src="prints/metas.png" alt="Metas (Visão Gestor)"><svg viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><marker id="seta-metas" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8f00"/></marker></defs><rect x="925.0" y="180.0" width="234.0" height="30.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="870.0" y1="195.0" x2="913.0" y2="195.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-metas)"/><circle cx="846.5" cy="195.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="846.5" y="195.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">1</text><rect x="1204.0" y="350.0" width="100.0" height="38.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1149.0" y1="369.0" x2="1192.0" y2="369.0" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-metas)"/><circle cx="1125.5" cy="369.0" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1125.5" y="369.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">2</text><rect x="1082.0" y="473.0" width="211.0" height="47.0" rx="7.0" fill="none" stroke="#ff8f00" stroke-width="4.8"/><line x1="1027.0" y1="496.5" x2="1070.0" y2="496.5" stroke="#ff8f00" stroke-width="4.8" marker-end="url(#seta-metas)"/><circle cx="1003.5" cy="496.5" r="23.6" fill="#ff8f00" stroke="#fff" stroke-width="2.9"/><text x="1003.5" y="496.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="27.1" fill="#fff">3</text></svg></div>
+  <figcaption>Metas (Visão Gestor)</figcaption>
+  <ol class="legenda"><li><span class="num">1</span>Filtros de visão: Direção, Supervisão e período.</li><li><span class="num">2</span>Abas Faturamento e Venda.</li><li><span class="num">3</span>Falta vender: meta − faturado até ontem − pedidos em aberto que podem faturar no mês.</li></ol>
+</figure>
+<!--/FIG:metas-->
+
+
+<!-- 16 -->
+<h2>16. Visão Diretor <span class="perfil">admin · diretor</span></h2>
+<p>Análises estratégicas para a diretoria. Pode estar suprimida do menu; quando liberada, tem:</p>
+<ul>
+  <li><b>Maiores por segmento</b>: as maiores empresas de cada segmento (e o ranking ABRAS em Supermercadista), mostrando onde a Autopel atua, deixou de atuar e nunca atuou.</li>
+  <li><b>Maiores redes</b>: as maiores redes do país por categoria, com o status <b>Ativo</b> ou <b>A trabalhar</b>, as filiais que já são clientes e a situação do CNPJ na Receita.</li>
+</ul>
+
+<!-- 17 -->
+<h2>17. Intranet</h2>
+<p>Entrada pela <b>faixa roxa</b> do Painel, que mostra quantas publicações você ainda não leu.</p>
+<ul>
+  <li>Publicações por categoria: aviso, regra de negócio, workflow e documento. O filtro "Documento" funciona como biblioteca.</li>
+  <li>Publicação marcada como <b>importante</b> aparece em roxo no sino.</li>
+  <li>Quando a publicação <b>pede ciência</b>, clique em "Estou ciente" ao final. O gestor vê quem já deu ciência.</li>
+  <li>Admin, diretor e supervisor publicam (texto, imagens e anexos de até 15 MB) e podem fixar no topo.</li>
+</ul>
+
+<!-- 18 -->
+<h2>18. Notificações e e-mails automáticos</h2>
+<h3>O sino avisa quando</h3>
+<ul>
+  <li>um orçamento precisa da sua aprovação, ou o seu foi aprovado/rejeitado;</li>
+  <li>alguém escreve observação em cliente ou lead seu;</li>
+  <li>há ligações agendadas para hoje ou pedidos atrasados;</li>
+  <li>chega lead novo do site para você;</li>
+  <li>uma planilha ficou pronta;</li>
+  <li>o pedido enviado ao Portal foi criado, recusado ou deu erro;</li>
+  <li>sai publicação nova na Intranet.</li>
+</ul>
+<p>Histórico completo em <b>Notificações</b> (menu do usuário). "Marcar todas como lidas" limpa o contador.</p>
+<h3>E-mails que o sistema manda</h3>
+<table>
+  <tr><th style="width:32%">E-mail</th><th>Para quem</th></tr>
+  <tr><td>Solicitação de bobina/etiqueta</td><td>PCP, cópia para Cadastro e para quem pediu</td></tr>
+  <tr><td>Solicitação de cliente novo</td><td>Cadastro de clientes, cópia para quem pediu</td></tr>
+  <tr><td>Resumo diário da equipe (18:15)</td><td>Gestores escolhidos: o dia de cada vendedor (contatos, pedidos, venda, faturamento) e o mês contra a meta</td></tr>
+  <tr><td>Redefinição de senha</td><td>Quem pediu</td></tr>
+</table>
+
+<!-- 19 -->
+<h2>19. Exportar para Excel e Meus downloads</h2>
+<ol class="passos">
+  <li>Aplique os filtros que quiser na tela.</li>
+  <li>Clique em <b>Gerar Excel</b>. Se houver filtro ativo, o sistema avisa que a planilha sai só com os dados filtrados.</li>
+  <li>Lista pequena baixa na hora. Lista grande vai para a fila: o sino avisa quando estiver pronta.</li>
+</ol>
+<p>Disponível em Carteira, Leads, Pedidos, Orçamentos, Metas, Equipe, Tabela de Preços, Cadastros e Cotação.</p>
+<p><b>Meus downloads</b> (menu do usuário) guarda todas as suas planilhas por <b>7 dias</b>, com filtros usados, número de linhas e botão para baixar de novo.</p>
+
+<!-- 20 -->
+<h2>20. Perfil e senha</h2>
+<ul>
+  <li><b>Perfil</b> (menu do usuário): foto, nome de exibição, telefone e senha.</li>
+  <li>O nome oficial, o código de vendedor e o perfil de acesso vêm do TOTVS/admin e não são editáveis por você.</li>
+  <li>Trocar e-mail ou perfil: peça ao administrador.</li>
+</ul>
+
+<!-- 21 -->
+<h2>21. Assistente (IA)</h2>
+<p>Botão flutuante no canto da tela (e "Assistente" no menu do usuário), liberado aos poucos para os usuários.</p>
+<ul>
+  <li>Responde sobre os <b>seus</b> dados: pedidos, clientes da carteira, metas. Enxerga só o que você enxerga.</li>
+  <li>Explica como usar o CRM ("como faço um orçamento?").</li>
+  <li>Não altera nada no sistema.</li>
+  <li>Quando não resolve, abre um <b>chamado</b> para o time do sistema, e a resposta volta pelo sino.</li>
+  <li>Avalie as respostas com 👍/👎: isso melhora o assistente.</li>
+</ul>
+
+<!-- 22 -->
+<h2>22. Regras de negócio que parecem erro</h2>
+<table>
+  <tr><th style="width:30%">Situação</th><th>Explicação</th></tr>
+  <tr><td>Status do cliente</td><td><b>Ativo</b>: comprou nos últimos 290 dias. <b>Perdendo</b>: 291 a 365 dias. <b>A trabalhar</b>: mais de 365 dias ou nunca comprou. Vale a compra mais recente entre <b>todas as filiais</b>. Ninguém marca o status: só uma compra nova reativa.</td></tr>
+  <tr><td>Venda × faturamento</td><td>Venda = pedido emitido (data do pedido). Faturamento = nota fiscal (sai dias depois). Cada um tem sua meta.</td></tr>
+  <tr><td>"Até ontem"</td><td>Métricas contam até o último dia fechado. Na segunda, até sexta.</td></tr>
+  <tr><td>Pedido velho em aberto</td><td>Mais de 180 dias em aberto deixa de contar como venda, mas segue na lista.</td></tr>
+  <tr><td>Aderência</td><td>Cada vendedor atende 1 ou 2 segmentos. "Fora do segmento" é cliente de outro setor; "sem segmento" é vendedor sem segmento cadastrado.</td></tr>
+  <tr><td>Potencial (caixas)</td><td>Clientes a trabalhar do segmento × peso definido pela diretoria. Não é valor em reais.</td></tr>
+  <tr><td>Contato × observação</td><td>Só contato (ligação, WhatsApp, e-mail, visita) muda "Último contato".</td></tr>
+  <tr><td>Código compartilhado</td><td>O assistente usa o código do gestor; a venda interna é uma conta compartilhada.</td></tr>
+</table>
+
+<!-- 23 -->
+<h2>23. Perguntas frequentes</h2>
+<h4>Um cliente não aparece na minha carteira.</h4>
+<p>Use "Quem cuida do cliente?" em Cadastros: ele mostra de quem é. Se deveria ser seu, a transferência é feita no TOTVS.</p>
+<h4>Fiz um pedido hoje e ele não aparece.</h4>
+<p>Pedido novo entra no próximo carregamento do relatório do TOTVS, e as métricas contam até ontem.</p>
+<h4>O botão de WhatsApp está cinza.</h4>
+<p>O telefone do cliente está sem DDD. Corrija o cadastro no TOTVS.</p>
+<h4>O botão "Transformar em pedido" não funciona.</h4>
+<p>Falta a margem aprovada ou o aceite do cliente. Passe o mouse no botão: ele diz o que falta.</p>
+<h4>Editei o orçamento e o aceite sumiu.</h4>
+<p>É proposital: o cliente aceitou a versão anterior. Registre o aceite de novo.</p>
+<h4>Gerei uma planilha e não baixou.</h4>
+<p>Planilha grande vai para a fila. Espere o aviso no sino ou abra Meus downloads.</p>
+<h4>O CNPJ está vermelho, o que eu faço?</h4>
+<p>Abra o cartão CNPJ e confira a situação. Se a empresa encerrou, use "Solicitar inativação" para o Cadastro inativar no TOTVS.</p>
+<h4>Quero mandar uma sugestão ou relatar um problema.</h4>
+<p>Use o card <b>Sugestões e melhorias</b> do Painel, ou o Assistente, que abre chamado.</p>
+
+<!-- 24 -->
+<h2>24. Glossário</h2>
+<table>
+  <tr><th style="width:26%">Termo</th><th>Significado</th></tr>
+  <tr><td>TOTVS / Protheus</td><td>O ERP da Autopel. Fonte de clientes, pedidos, notas e produtos.</td></tr>
+  <tr><td>Portal / SIC</td><td>Sistema que recebe o pedido gerado a partir do orçamento e o leva ao TOTVS.</td></tr>
+  <tr><td>Carteira</td><td>Os clientes atendidos por um código de vendedor.</td></tr>
+  <tr><td>Filial / loja</td><td>Cada CNPJ de um mesmo cliente. A Carteira agrupa as filiais numa linha.</td></tr>
+  <tr><td>Lead</td><td>Empresa que ainda não compra da Autopel.</td></tr>
+  <tr><td>Segmento</td><td>Setor do cliente (supermercadista, drogarias, órgão público…), não o produto.</td></tr>
+  <tr><td>Aderência</td><td>Quanto da carteira está dentro do segmento do vendedor.</td></tr>
+  <tr><td>D-1</td><td>Até ontem, o último dia fechado.</td></tr>
+  <tr><td>Margem</td><td>Aprovação interna do desconto do orçamento.</td></tr>
+  <tr><td>Aceite</td><td>Resposta do cliente ao orçamento, registrada pelo vendedor.</td></tr>
+  <tr><td>Valor em risco</td><td>Soma dos pedidos em aberto atrasados ou vencendo em 7 dias.</td></tr>
+  <tr><td>Potencial</td><td>Caixas que os clientes a trabalhar de um segmento tendem a comprar.</td></tr>
+</table>
+<p style="margin-top:24px;color:var(--suave);font-size:9pt">Dúvidas sobre este manual ou sobre o sistema: use o Assistente ou o card de Sugestões do Painel.</p>
+
+</body>
+</html>
