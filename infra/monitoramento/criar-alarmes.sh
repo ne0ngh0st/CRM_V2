@@ -101,9 +101,15 @@ alarme "crm-v2-5xx-aplicacao" \
 # Reverb é websocket: conexão que cai no meio vira 5xx sem ninguém ter visto erro, e só
 # o app-1 serve esse target group. Um evento isolado não é notícia; cinco em cinco
 # minutos é o sino em tempo real parando de funcionar.
+#
+# ⚠️ 3 de 3 períodos (15 min seguidos), não 1. Com 1 período o alarme oscilava: em
+# novembro/2026 vieram rajadas de ~40 min (um ou dois navegadores reconectando sem parar,
+# 2-6 conexões/min, quase todas 5xx) com a contagem passeando em volta de 5 — cada rajada
+# virava 5 pares ALARM/OK, 10 e-mails, com o Reverb de pé e o log vazio. Com 15 min a mesma
+# rajada vira um par só, e um Reverb caído de verdade continua sendo pego.
 alarme "crm-v2-5xx-reverb" \
-  "5 ou mais 5xx do Reverb em 5 min. Afeta o sino em tempo real; o resto do site nao. Ver supervisorctl status crm-reverb no app-1." \
-  AWS/ApplicationELB HTTPCode_Target_5XX_Count Sum GreaterThanOrEqualToThreshold 5 1 300 \
+  "5 ou mais 5xx do Reverb a cada 5 min, por 15 min seguidos. Afeta o sino em tempo real; o resto do site nao. Ver supervisorctl status crm-reverb no app-1." \
+  AWS/ApplicationELB HTTPCode_Target_5XX_Count Sum GreaterThanOrEqualToThreshold 5 3 300 \
   notBreaching - "Name=LoadBalancer,Value=$ALB" "Name=TargetGroup,Value=$TG_REVERB"
 
 # Nó fora do rodízio: o site continua no ar pelo outro, então NADA avisa sem este alarme.
