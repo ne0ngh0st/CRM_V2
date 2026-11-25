@@ -47,12 +47,37 @@ export function linkWhatsapp(telefone) {
     return `https://wa.me/${n.startsWith(DDI_BR) && n.length >= 12 ? n : DDI_BR + n}`;
 }
 
+/** DDD da central telefônica da Autopel: número com ele é ligação LOCAL para o ramal. */
+const DDD_LOCAL = '11';
+
+/**
+ * Número no formato que o RAMAL (MicroSIP, via `callto:`) disca: só dígitos, sem
+ * parênteses, traço ou espaço, e o DDD de São Paulo sai — "(11) 3782-5633" vira
+ * "37825633". Fora de SP vai DDD + número, sem o 0 na frente: "(19) 3333-4444"
+ * vira "1933334444" (pedido do Tony, 2026-11-25).
+ *
+ * ⚠️ Só para o ramal. No celular (`tel:`) o aparelho pode estar em qualquer estado,
+ * então lá o DDD continua indo sempre.
+ */
+export function numeroParaRamal(telefone) {
+    let numero = digitos(telefone);
+    if (numero.length >= 12 && numero.startsWith(DDI_BR)) {
+        numero = numero.slice(DDI_BR.length);
+    }
+    if (numero.length === 10 || numero.length === 11) {
+        return numero.startsWith(DDD_LOCAL) ? numero.slice(DDD_LOCAL.length) : numero;
+    }
+
+    return numero;
+}
+
 /** `tel:` no celular, `callto:` no desktop (é o que o discador da Autopel registra). */
 export function linkTelefone(telefone) {
-    const numero = normalizarTelefone(telefone);
     const ehMobile = /Mobi|Android/i.test(navigator.userAgent);
 
-    return `${ehMobile ? 'tel' : 'callto'}:${numero}`;
+    return ehMobile
+        ? `tel:${normalizarTelefone(telefone)}`
+        : `callto:${numeroParaRamal(telefone)}`;
 }
 
 export function linkEmail(email) {
