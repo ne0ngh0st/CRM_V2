@@ -1,6 +1,6 @@
 <script setup>
 import { resumo as resumoOrcamento } from '@/utils/orcamento';
-import { urlDeRetorno } from '@/utils/retorno';
+import { marcarVolta, urlDeRetorno } from '@/utils/retorno';
 import { computed, ref } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -154,7 +154,7 @@ function salvar() {
         <div class="py-4">
             <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-4 px-3 sm:px-4 lg:px-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <Link :href="voltarHref" class="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-700">
+                    <Link :href="voltarHref" @click="marcarVolta('orcamentos', $event)" class="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-700">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
                             <polyline points="15,6 9,12 15,18" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
@@ -173,7 +173,7 @@ function salvar() {
                         >
                             Copiar
                         </SecondaryButton>
-                        <SecondaryButton type="button" @click="router.visit(voltarHref)">Cancelar</SecondaryButton>
+                        <SecondaryButton type="button" @click="marcarVolta('orcamentos'); router.visit(voltarHref)">Cancelar</SecondaryButton>
                         <PrimaryButton type="submit" form="form-orcamento" :disabled="form.processing" class="!bg-teal hover:!bg-teal/90">
                             {{ orcamento ? 'Salvar Alterações' : 'Criar Orçamento' }}
                         </PrimaryButton>
