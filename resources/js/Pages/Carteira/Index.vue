@@ -21,6 +21,7 @@ import OrdenarMobile from '@/Components/Tabela/OrdenarMobile.vue';
 import { ROTULOS_STATUS_CARTEIRA, ORDENACOES_CARTEIRA } from '@/constants/carteira';
 import { contarFiltrosAtivos } from '@/utils/filtros';
 import { FILTROS_RECEITA } from '@/constants/receita.js';
+import { useLembrarRetorno } from '@/utils/retorno';
 
 // Carregado só quando a aba Mapa abre: o componente puxa o Leaflet, e quem fica na lista
 // (a maioria das visitas) não deve baixar nem um byte dele.
@@ -54,6 +55,8 @@ const props = defineProps({
  * registrar contato no lugar do vendedor sujaria a métrica de atividade dele.
  */
 const page = usePage();
+// A ficha do cliente volta para esta URL (filtros e página), não para /carteira cru.
+useLembrarRetorno('carteira');
 
 const podeOperar = computed(
     () => PERFIS_ESCOPO_PROPRIO.includes(props.role)

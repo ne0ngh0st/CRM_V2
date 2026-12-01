@@ -19,6 +19,7 @@ import { ROTULOS_STATUS_CARTEIRA, TONS_STATUS_CARTEIRA } from '@/constants/carte
 import StatusPedidoPill from '@/Components/Pedidos/StatusPedidoPill.vue';
 import MovimentoTotvs from '@/Components/Pedidos/MovimentoTotvs.vue';
 import { ROTULOS_TIPO_FATURAMENTO } from '@/constants/pedidos.js';
+import { urlDeRetorno } from '@/utils/retorno';
 
 const props = defineProps({
     cliente: Object,
@@ -26,6 +27,7 @@ const props = defineProps({
     pedidos: Object,
 });
 
+const voltarHref = urlDeRetorno('carteira', route('carteira.index'));
 const expandido = ref(null);
 const modalCartaoCnpj = ref(false);
 // Mesma regra do botão da tabela: cartão CNPJ só existe para CNPJ, não para CPF.
@@ -105,7 +107,7 @@ const campos = [
     <AuthenticatedLayout>
         <div class="py-4">
             <div class="mx-auto flex w-full max-w-[1800px] flex-col gap-4 px-3 sm:px-4 lg:px-6">
-                <Link :href="route('carteira.index')" class="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-700">
+                <Link :href="voltarHref" class="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-700">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
                         <polyline points="15,6 9,12 15,18" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>

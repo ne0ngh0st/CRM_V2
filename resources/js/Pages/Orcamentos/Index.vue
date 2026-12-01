@@ -21,6 +21,10 @@ import {
 import { contarFiltrosAtivos } from '@/utils/filtros';
 import ConfirmacaoModal from '@/Components/ConfirmacaoModal.vue';
 import { useConfirmacao } from '@/composables/useConfirmacao';
+import { useLembrarRetorno } from '@/utils/retorno';
+
+// O formulário (novo/editar) volta para esta URL, com filtros e página.
+useLembrarRetorno('orcamentos');
 
 const props = defineProps({
     role: String,
