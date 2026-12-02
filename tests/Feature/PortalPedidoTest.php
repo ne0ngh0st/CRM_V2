@@ -46,10 +46,7 @@ class PortalPedidoTest extends TestCase
         return $user;
     }
 
-    /**
-     * 🚧 Durante a homologação SÓ ADMIN dispara o envio, então é ele quem clica na
-     * maioria dos testes. Quando a restrição cair, o dono do orçamento volta a valer.
-     */
+    /** Admin dispara o envio na maioria dos testes; o dono do orçamento também pode. */
     private function admin(): User
     {
         $admin = User::factory()->create(['is_active' => true]);
@@ -187,17 +184,17 @@ class PortalPedidoTest extends TestCase
             ->assertForbidden();
     }
 
-    /**
-     * 🚧 A restrição de homologação é de VERDADE: guarda a rota, não só esconde o botão.
-     * Sem isto o vendedor poderia disparar um POST direto e criar pedido no Portal.
-     */
-    public function test_durante_a_homologacao_o_dono_do_orcamento_nao_envia(): void
+    /** Liberado para todos (2026-12-02): o dono do orçamento transforma em pedido. */
+    public function test_dono_do_orcamento_envia(): void
     {
+        Bus::fake();
         [$vendedor, $orcamento] = $this->cenario();
 
         $this->actingAs($vendedor)
-            ->post(route('orcamentos.portal', $orcamento->id))
-            ->assertForbidden();
+            ->post(route('orcamentos.portal', $orcamento->id), $this->envio())
+            ->assertRedirect();
+
+        Bus::assertDispatched(EnviarPedidoAoPortalJob::class, fn ($job) => $job->solicitanteId === $vendedor->id);
     }
 
     public function test_vendedor_de_fora_tambem_nao_envia(): void
@@ -211,22 +208,18 @@ class PortalPedidoTest extends TestCase
             ->assertForbidden();
     }
 
-    /** O dono vê o botão, desabilitado, como aviso de que a função está chegando. */
-    public function test_dono_ve_o_botao_como_em_breve_e_admin_ve_habilitado(): void
+    /** Sem o "em breve" da homologação: dono e admin veem o botão habilitado. */
+    public function test_dono_e_admin_veem_o_botao_habilitado(): void
     {
         [$vendedor, $orcamento] = $this->cenario();
 
-        $this->actingAs($vendedor)
-            ->get(route('orcamentos.index'))
-            ->assertInertia(fn ($page) => $page
-                ->where('orcamentos.data.0.portalBloqueio', 'Transformar em pedido — em breve (em homologação com o time).')
-                ->where('orcamentos.data.0.podeEnviarAoPortal', false));
-
-        $this->actingAs($this->admin())
-            ->get(route('orcamentos.index'))
-            ->assertInertia(fn ($page) => $page
-                ->where('orcamentos.data.0.portalBloqueio', null)
-                ->where('orcamentos.data.0.podeEnviarAoPortal', true));
+        foreach ([$vendedor, $this->admin()] as $quem) {
+            $this->actingAs($quem)
+                ->get(route('orcamentos.index'))
+                ->assertInertia(fn ($page) => $page
+                    ->where('orcamentos.data.0.portalBloqueio', null)
+                    ->where('orcamentos.data.0.podeEnviarAoPortal', true));
+        }
     }
 
     public function test_orcamento_sem_cliente_vinculado_e_recusado(): void

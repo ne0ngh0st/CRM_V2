@@ -2667,8 +2667,7 @@ reais; a API espera centavos). Representante resolveu certo (Alan Dayan = seller
 loja com zeros (`0004`) passou, pedido multi-item ok. Nada a ajustar no código.
 
 **Falta só para ligar de verdade**: URL + token de PRODUÇÃO do Portal (o que temos é homolog)
-e o `PORTAL_PEDIDOS_HABILITADO` no `.env` de lá. O botão segue restrito a admin (`=== 'admin'`
-em `podeEnviarAoPortal`).
+e o `PORTAL_PEDIDOS_HABILITADO` no `.env` de lá. O botão foi liberado para todos em 2026-12-02.
 
 ### O pedido do Portal nasce na fila de aprovação: data, frete e transportadora — 2026-09-30
 
@@ -3424,10 +3423,9 @@ em `vendedor_perfis` (`cod_super` e `cod_gerente`), só não era usada pelos fil
     `EnviarPedidoAoPortalJob`. Config em `config/portal.php`, 4 tabelas de espelho
     `portal_*`, e `orcamentos` ganhou `cliente_id` + `portal_*`. 30 testes,
     **verificados por mutação** (5 mutações, todas mordidas).
-  - 🚧 **Restrito a ADMIN durante a homologação** (decisão do Tony, 10/09). Dono e diretor
-    veem o botão desabilitado com "em breve". **Para liberar**: em
-    `OrcamentoController::podeEnviarAoPortal()`, trocar o `=== 'admin'` pela linha
-    comentada logo acima. A restrição guarda a ROTA, não só o botão.
+  - ✅ **Liberado para todos em 2026-12-02** (era só admin durante a homologação): dono
+    do orçamento, admin ou diretor, com margem aprovada e aceite do cliente
+    (`OrcamentoController::podeEnviarAoPortal()`). O "em breve" saiu.
   - ⚠️ **O interruptor mestre `PORTAL_PEDIDOS_HABILITADO` nasce DESLIGADO**, e a rota
     responde 404 quando desligado. Ligar por engano cria pedido de verdade no Portal.
   - ⚠️ **A divisão em dois tempos é o desenho, não detalhe**: de-para e montagem do

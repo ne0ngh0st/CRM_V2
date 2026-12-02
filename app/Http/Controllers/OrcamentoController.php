@@ -145,8 +145,8 @@ class OrcamentoController extends Controller
                 && $o->portal_pedido_id === null
                 && $this->podeEnviarAoPortal($user, $o),
             /*
-             * Botão DESABILITADO com a frase do que falta (margem, aceite do cliente ou o
-             * "em breve" da homologação). Mostrar desabilitado em vez de esconder é
+             * Botão DESABILITADO com a frase do que falta (margem ou aceite do cliente).
+             * Mostrar desabilitado em vez de esconder é
              * deliberado: diz ao vendedor o que destrava o pedido.
              */
             'portalBloqueio' => $portalHabilitado ? $this->bloqueioDoBotaoDoPortal($user, $o) : null,
@@ -1108,22 +1108,6 @@ class OrcamentoController extends Controller
     }
 
     /**
-     * Quem pode transformar o orçamento em pedido no Portal AGORA.
-     *
-     * ⚠️ A condição de APROVADO não é permissão, é regra de negócio, e por isso mora
-     * aqui e não numa role: o pedido no Portal representa uma venda fechada, e mandar
-     * orçamento pendente criaria rascunho para algo que a gestão ainda pode rejeitar.
-     *
-     * 🚧 **RESTRITO A ADMIN durante a homologação** (decisão do Tony, 2026-09-10).
-     * Enquanto não se sabe se o "homolog" do Portal compartilha banco com produção, um
-     * envio bem-sucedido pode virar pedido de verdade — então quem dispara tem que ser
-     * quem sabe desfazer. Para os demais o botão aparece desabilitado como "em breve"
-     * (ver `podeVerBotaoDoPortal`), o que também serve de aviso de que a função existe.
-     *
-     * **Para liberar geral**: trocar o `=== 'admin'` pela linha comentada abaixo, que é
-     * a regra definitiva — dono do orçamento, admin ou diretor.
-     */
-    /**
      * Última data de entrega aceita ao transformar em pedido (Y-m-d). Uma definição só,
      * usada pela validação do envio e pelo `max` do seletor do modal.
      */
@@ -1140,27 +1124,21 @@ class OrcamentoController extends Controller
     }
 
     /**
-     * ⚠️ Margem aprovada E cliente aceitou (`bloqueioDoPedido()`). A mesma função guarda a
-     * rota e decide o botão — se só o botão soubesse da trava, um POST direto passaria.
+     * Quem pode transformar o orçamento em pedido no Portal AGORA: dono do orçamento,
+     * admin ou diretor, e só com margem aprovada E aceite do cliente
+     * (`bloqueioDoPedido()`).
+     *
+     * ⚠️ A mesma função guarda a rota e decide o botão — se só o botão soubesse da
+     * trava, um POST direto passaria. (Até 2026-12-02 era restrito a admin, durante a
+     * homologação com o time do Portal.)
      */
     private function podeEnviarAoPortal(User $user, Orcamento $orcamento): bool
     {
-        if ($orcamento->bloqueioDoPedido() !== null) {
-            return false;
-        }
-
-        // Regra definitiva, hoje desativada:
-        // return $orcamento->user_id === $user->id
-        //     || in_array($user->getRoleNames()->first(), ['admin', 'diretor'], true);
-
-        return $user->getRoleNames()->first() === 'admin';
+        return $orcamento->bloqueioDoPedido() === null
+            && $this->podeVerBotaoDoPortal($user, $orcamento);
     }
 
-    /**
-     * Quem VERÁ o botão quando a homologação terminar — é a audiência da etiqueta
-     * "em breve". Mantida separada de `podeEnviarAoPortal` de propósito: quando a
-     * restrição cair, esta continua sendo a regra de quem enxerga, e some só o rótulo.
-     */
+    /** Quem enxerga o botão (habilitado ou não): dono do orçamento, admin ou diretor. */
     private function podeVerBotaoDoPortal(User $user, Orcamento $orcamento): bool
     {
         return $orcamento->user_id === $user->id
@@ -1169,21 +1147,16 @@ class OrcamentoController extends Controller
 
     /**
      * Frase do botão "Transformar em pedido" DESABILITADO — null quando ele não aparece
-     * desabilitado (está liberado, já virou pedido, ou a pessoa nem o veria).
-     *
-     * Diz QUAL das duas aprovações falta; só cai no "em breve" da homologação quando as
-     * duas já estão dadas.
+     * desabilitado (está liberado, já virou pedido, ou a pessoa nem o veria). Diz QUAL
+     * das duas aprovações falta.
      */
     private function bloqueioDoBotaoDoPortal(User $user, Orcamento $orcamento): ?string
     {
-        if ($orcamento->foiEnviadoAoPortal()
-            || $this->podeEnviarAoPortal($user, $orcamento)
-            || ! $this->podeVerBotaoDoPortal($user, $orcamento)) {
+        if ($orcamento->foiEnviadoAoPortal() || ! $this->podeVerBotaoDoPortal($user, $orcamento)) {
             return null;
         }
 
-        return $orcamento->bloqueioDoPedido()
-            ?? 'Transformar em pedido — em breve (em homologação com o time).';
+        return $orcamento->bloqueioDoPedido();
     }
 
     private function podeDecidir(User $user, string $nivel): bool
