@@ -12,6 +12,7 @@ use App\Services\Cadastros\BuscaTitularidade;
 use App\Services\Cadastros\EnvioParaCadastro;
 use App\Services\Cadastros\SolicitacaoTituloResolver;
 use App\Services\Cadastros\SolicitanteDaEquipe;
+use App\Services\Dashboard\DashboardScopeResolver;
 use App\Services\Receita\CartaoCnpjService;
 use App\Services\Solicitacoes\BobinaPdfPresenter;
 use App\Services\Solicitacoes\EtiquetaPdfPresenter;
@@ -68,6 +69,54 @@ class CadastroController extends Controller
     public function cartaoCnpj(Request $request, string $cnpj, CartaoCnpjService $servico): JsonResponse
     {
         return $servico->resposta($cnpj, $request->boolean('atualizar'), []);
+    }
+
+    /**
+     * Lead com este CNPJ, para o formulário de cadastro de cliente se preencher sozinho.
+     *
+     * O caminho mais comum de um cliente novo é um lead que fechou: o vendedor já digitou
+     * razão social, telefone, e-mail e endereço quando o lead entrou, e não deveria
+     * digitar de novo na solicitação.
+     *
+     * ⚠️ COM o escopo do vendedor, ao contrário da titularidade: aqui sai telefone, e-mail
+     * e endereço, que são dado operacional do lead de quem o atende. Lead de outra
+     * carteira responde como se não existisse.
+     *
+     * O CNPJ do lead pode estar gravado com ou sem máscara (vem de import, do site e da
+     * tela), então procura as duas formas — `IN` na coluna indexada, sem REPLACE().
+     */
+    public function leadPorCnpj(Request $request, string $cnpj, DashboardScopeResolver $escopo): JsonResponse
+    {
+        $mascarado = preg_replace('/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/', '$1.$2.$3/$4-$5', $cnpj);
+        $codVendedores = $escopo->resolve($request->user(), null, null)['codVendedores'];
+
+        $lead = Lead::query()->visivel()
+            ->whereIn('cnpj', [$cnpj, $mascarado])
+            ->when($codVendedores !== null, fn ($q) => $q->whereIn('cod_vendedor', $codVendedores))
+            ->orderByDesc('etapa_alterada_em')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $lead) {
+            return response()->json(['lead' => null]);
+        }
+
+        $estado = strtoupper(trim((string) $lead->estado));
+
+        return response()->json(['lead' => [
+            'id' => $lead->id,
+            'nome' => $lead->razao_social ?: ($lead->nome_fantasia ?: $lead->nome),
+            // Chaves do formulário, para a tela só espalhar (mesmo contrato da "copia").
+            'campos' => array_filter([
+                'razao_social' => $lead->razao_social ?: $lead->nome,
+                'nome_fantasia' => $lead->nome_fantasia,
+                'telefone' => $lead->telefone,
+                'email' => $lead->email,
+                'endereco' => $lead->endereco,
+                'municipio' => $lead->cidade,
+                'estado' => in_array($estado, self::ESTADOS, true) ? $estado : null,
+            ], fn ($v) => filled($v)),
+        ]]);
     }
 
     private const ESTADOS = [

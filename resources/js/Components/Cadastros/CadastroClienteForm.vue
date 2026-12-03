@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import DarkCard from '@/Components/DarkCard.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -54,6 +54,50 @@ watch(
     },
 );
 
+/*
+ * CNPJ que já é lead: puxa o que o vendedor digitou quando o lead entrou (razão social,
+ * contato, endereço). Só preenche campo VAZIO — nunca passa por cima do que a pessoa
+ * já escreveu no formulário. O servidor aplica o escopo do vendedor.
+ */
+const leadEncontrado = ref(null);
+let ultimoCnpjConsultado = '';
+
+watch(
+    () => String(form.cnpj_faturamento ?? '').replace(/\D/g, ''),
+    async (cnpj) => {
+        if (cnpj.length !== 14) {
+            leadEncontrado.value = null;
+            ultimoCnpjConsultado = '';
+            return;
+        }
+        if (cnpj === ultimoCnpjConsultado) return;
+        ultimoCnpjConsultado = cnpj;
+
+        try {
+            const res = await fetch(route('cadastros.leadPorCnpj', { cnpj }), {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok || cnpj !== ultimoCnpjConsultado) return;
+            const { lead } = await res.json();
+            if (!lead) {
+                leadEncontrado.value = null;
+                return;
+            }
+            const preenchidos = [];
+            for (const [campo, valor] of Object.entries(lead.campos ?? {})) {
+                if (!String(form[campo] ?? '').trim()) {
+                    form[campo] = valor;
+                    preenchidos.push(campo);
+                }
+            }
+            leadEncontrado.value = { nome: lead.nome, preenchidos: preenchidos.length };
+        } catch {
+            // Atalho de digitação: se falhar, o formulário continua funcionando à mão.
+        }
+    },
+);
+
 const soEntrega = computed(() => form.cadastro_raiz_opcao === 'nova_entrega');
 const mostrarEntrega = computed(() => form.entrega_diferente || soEntrega.value);
 const fieldClass = 'mt-1 block w-full rounded border-gray-300 text-xs focus:border-cyan focus:ring-cyan';
@@ -93,6 +137,11 @@ function submit() {
                         <InputLabel value="CNPJ faturamento *" class="!text-xs" />
                         <TextInput v-model="form.cnpj_faturamento" class="mt-1 block w-full text-xs" placeholder="00.000.000/0000-00" required />
                         <InputError :message="form.errors.cnpj_faturamento" />
+                        <p v-if="leadEncontrado" class="mt-1 text-[0.65rem] text-teal">
+                            Este CNPJ é o lead <strong>{{ leadEncontrado.nome }}</strong>.
+                            <template v-if="leadEncontrado.preenchidos">Os dados dele foram puxados para o formulário — confira antes de enviar.</template>
+                            <template v-else>Os campos já estavam preenchidos e foram mantidos.</template>
+                        </p>
                     </div>
                     <div>
                         <InputLabel value="Se já existe grupo na carteira" class="!text-xs" />

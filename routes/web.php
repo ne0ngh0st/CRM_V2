@@ -193,6 +193,9 @@ Route::middleware('auth')->group(function () {
         ->where('cnpj', '[0-9]{14}')
         ->middleware('throttle:30,1')
         ->name('cadastros.cartaoCnpj');
+    Route::get('/cadastros/lead-por-cnpj/{cnpj}', [CadastroController::class, 'leadPorCnpj'])
+        ->where('cnpj', '[0-9]{14}')
+        ->name('cadastros.leadPorCnpj');
     Route::post('/cadastros/exportar', [CadastroController::class, 'exportar'])->name('cadastros.exportar');
     Route::post('/cadastros/bobinas', [CadastroController::class, 'storeBobina'])->name('cadastros.bobinas.store');
     Route::get('/cadastros/bobinas/{bobina}/pdf', [CadastroController::class, 'pdfBobina'])->name('cadastros.bobinas.pdf');
