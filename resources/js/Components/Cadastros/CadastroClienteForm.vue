@@ -17,6 +17,7 @@ const form = useForm({
     cnpj_faturamento: '',
     cadastro_raiz_opcao: '',
     inscricao_estadual: '',
+    ie_isento: false,
     razao_social: '',
     nome_fantasia: '',
     condicao_pagamento: '',
@@ -106,6 +107,7 @@ function submit() {
     form.transform((data) => ({
         ...data,
         entrega_diferente: !!data.entrega_diferente,
+        ie_isento: !!data.ie_isento,
         em_nome_de: props.emNomeDe,
     })).post(route('cadastros.clientes.store'), {
         preserveScroll: true,
@@ -114,6 +116,7 @@ function submit() {
             form.grupo_vendas = 'nao';
             form.tabela_preco = 'nao';
             form.entrega_diferente = false;
+            form.ie_isento = false;
         },
     });
 }
@@ -152,8 +155,15 @@ function submit() {
                         </div>
                     </div>
                     <div v-if="!soEntrega">
-                        <InputLabel value="Inscrição estadual *" class="!text-xs" />
-                        <TextInput v-model="form.inscricao_estadual" class="mt-1 block w-full text-xs" required />
+                        <div class="flex items-center justify-between">
+                            <InputLabel :value="form.ie_isento ? 'Inscrição estadual' : 'Inscrição estadual *'" class="!text-xs" />
+                            <label class="inline-flex items-center gap-1.5 text-[0.65rem] text-gray-600">
+                                <input v-model="form.ie_isento" type="checkbox" class="rounded border-gray-300 text-cyan focus:ring-cyan" @change="form.ie_isento && (form.inscricao_estadual = '')" />
+                                Isento
+                            </label>
+                        </div>
+                        <TextInput v-if="!form.ie_isento" v-model="form.inscricao_estadual" class="mt-1 block w-full text-xs" required />
+                        <p v-else class="mt-1 rounded border border-gray-200 bg-gray-50 px-2 py-1.5 text-xs text-gray-500">Vai como <strong>ISENTO</strong></p>
                         <InputError :message="form.errors.inscricao_estadual" />
                     </div>
                     <div>

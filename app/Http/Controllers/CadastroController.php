@@ -119,6 +119,9 @@ class CadastroController extends Controller
         ]]);
     }
 
+    /** O que a flag "Isento" grava em `inscricao_estadual`. */
+    private const IE_ISENTO = 'ISENTO';
+
     private const ESTADOS = [
         'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS',
         'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC',
@@ -518,11 +521,15 @@ class CadastroController extends Controller
         // o vendedor da equipe escolhido na tela.
         $user = $this->solicitante->resolver($request->user(), $request->input('em_nome_de'));
         $modoEntrega = $request->string('cadastro_raiz_opcao')->value() === 'nova_entrega';
+        // Cliente sem inscrição estadual (prestador de serviço, órgão público, PF…): a flag
+        // dispensa o campo e grava "ISENTO", a grafia que o TOTVS/SEFAZ esperam.
+        $ieIsento = $request->boolean('ie_isento');
 
         $data = $request->validate([
             'cnpj_faturamento' => ['required', 'string', 'max:18'],
             'cadastro_raiz_opcao' => ['nullable', Rule::in(['filial', 'nova_entrega'])],
-            'inscricao_estadual' => [$modoEntrega ? 'nullable' : 'required', 'string', 'max:30'],
+            'ie_isento' => ['nullable', 'boolean'],
+            'inscricao_estadual' => [$modoEntrega || $ieIsento ? 'nullable' : 'required', 'string', 'max:30'],
             'razao_social' => ['nullable', 'string', 'max:255'],
             'nome_fantasia' => ['nullable', 'string', 'max:255'],
             'condicao_pagamento' => [$modoEntrega ? 'nullable' : 'required', 'string', 'max:120'],
@@ -548,6 +555,10 @@ class CadastroController extends Controller
             'email' => [$modoEntrega ? 'nullable' : 'required', 'email', 'max:100'],
             'observacoes' => ['nullable', 'string'],
         ]);
+
+        if ($ieIsento) {
+            $data['inscricao_estadual'] = self::IE_ISENTO;
+        }
 
         if ($modoEntrega) {
             $data['inscricao_estadual'] = $data['inscricao_estadual'] ?: '—';
@@ -766,7 +777,8 @@ class CadastroController extends Controller
             // filial/cliente, e repetir o CNPJ geraria a solicitação duplicada.
             'copia' => [
                 'cadastro_raiz_opcao' => $c->cadastro_raiz_opcao ?? '',
-                'inscricao_estadual' => $c->inscricao_estadual ?? '',
+                'ie_isento' => $c->inscricao_estadual === self::IE_ISENTO,
+                'inscricao_estadual' => $c->inscricao_estadual === self::IE_ISENTO ? '' : ($c->inscricao_estadual ?? ''),
                 'razao_social' => $c->razao_social ?? '',
                 'nome_fantasia' => $c->nome_fantasia ?? '',
                 'condicao_pagamento' => $c->condicao_pagamento ?? '',
