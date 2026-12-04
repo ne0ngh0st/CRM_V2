@@ -59,6 +59,8 @@ function itemVazio() {
         valor_unitario: '',
         preco_tabela: '',
         calcula_ipi: true,
+        // Vazio = herda o tipo de venda do orçamento.
+        tipo_venda: '',
         etiqueta_calc: null,
         materia_prima_id: null,
     };
@@ -103,6 +105,7 @@ const form = useForm({
             valor_unitario: String(i.valorUnitario),
             preco_tabela: i.precoTabela !== null ? String(i.precoTabela) : '',
             calcula_ipi: i.calculaIpi,
+            tipo_venda: i.tipoVenda ?? '',
             etiqueta_calc: i.etiquetaCalc ?? null,
             materia_prima_id: i.materiaPrimaId ?? null,
         }))
@@ -324,6 +327,7 @@ function salvar() {
                             <ItensTabela
                                 v-model="form.itens"
                                 :tipo-produto-servico="form.tipo_produto_servico"
+                                :tipo-venda="form.tipo_venda"
                                 :is-admin="isAdmin"
                                 :materias-primas="materiasPrimas"
                                 :errors="form.errors"

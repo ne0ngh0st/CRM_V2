@@ -66,7 +66,8 @@ export const ROTULOS_TIPO_PRODUTO_SERVICO = {
 };
 
 // Tipo de venda → `invoiceType` do Portal e, no Protheus, a TES (tributação da NF-e).
-// As chaves são as de Orcamento::TIPOS_VENDA; mudou lá, muda aqui.
+// As chaves são as de Orcamento::TIPOS_VENDA; mudou lá, muda aqui. Os rótulos têm
+// espelho em Orcamento::ROTULOS_TIPO_VENDA (PDF). Vale no cabeçalho e por item.
 export const ROTULOS_TIPO_VENDA = {
     consumo: 'Venda (consumo)',
     revenda: 'Venda (revenda)',

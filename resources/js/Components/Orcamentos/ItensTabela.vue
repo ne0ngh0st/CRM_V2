@@ -21,10 +21,13 @@ import InputError from '@/Components/InputError.vue';
 import ItemTipoModal from '@/Components/Orcamentos/ItemTipoModal.vue';
 import EtiquetaCalculadora from '@/Components/Etiquetas/EtiquetaCalculadora.vue';
 import { formatBRL, formatNumero } from '@/utils/formato.js';
+import { ROTULOS_TIPO_VENDA } from '@/constants/orcamentos.js';
 
 const props = defineProps({
     modelValue: { type: Array, required: true },
     tipoProdutoServico: { type: String, required: true },
+    // Tipo de venda do cabeçalho: é o que vale para o item que deixa o dele vazio.
+    tipoVenda: { type: String, default: '' },
     isAdmin: { type: Boolean, default: false },
     materiasPrimas: { type: Array, default: () => [] },
     errors: { type: Object, default: () => ({}) },
@@ -56,6 +59,7 @@ function itemVazio(tipo) {
         valor_unitario: '',
         preco_tabela: '',
         calcula_ipi: tipo !== 'etiqueta',
+        tipo_venda: '',
         etiqueta_calc: null,
         materia_prima_id: null,
     };
@@ -124,8 +128,25 @@ function descontoInfo(item) {
     return { label: 'Na tabela', cor: 'text-gray-500' };
 }
 
+// Item de serviço não tem IPI (o servidor força o mesmo em salvarItens).
+function semIpiPorTipo(item) {
+    return item.tipo_item === 'etiqueta' || item.tipo_venda === 'servico';
+}
+
+function mudarTipoVenda(idx, valor) {
+    const copia = itens().map((item, i) => {
+        if (i !== idx) return item;
+        const novo = { ...item, tipo_venda: valor };
+        // Entrar em serviço desliga o IPI; sair volta ao padrão da linha.
+        if (valor === 'servico') novo.calcula_ipi = false;
+        else if (item.tipo_venda === 'servico') novo.calcula_ipi = item.tipo_item !== 'etiqueta';
+        return novo;
+    });
+    atualizar(copia);
+}
+
 function toggleCalcIpi(idx, item) {
-    if (item.tipo_item === 'etiqueta') return;
+    if (semIpiPorTipo(item)) return;
     atualizarItem(idx, 'calcula_ipi', !item.calcula_ipi);
 }
 
@@ -343,11 +364,23 @@ const tdBase = 'px-2 py-1.5 align-middle';
                                         <input
                                             type="checkbox"
                                             :checked="item.calcula_ipi"
-                                            :disabled="item.tipo_item === 'etiqueta'"
+                                            :disabled="semIpiPorTipo(item)"
                                             class="rounded border-gray-300 text-cyan focus:ring-cyan"
                                             @change="toggleCalcIpi(idx, item)"
                                         />
                                         IPI
+                                    </label>
+
+                                    <label class="flex items-center gap-1" title="Vira o tipo de nota deste produto no pedido do Portal. Consumo e revenda não podem estar no mesmo orçamento.">
+                                        Tipo de venda
+                                        <select
+                                            :value="item.tipo_venda ?? ''"
+                                            class="border-0 border-b border-dashed border-gray-300 bg-transparent py-0 pl-0 pr-6 text-[0.7rem] font-medium text-gray-600 focus:border-cyan focus:ring-0"
+                                            @change="mudarTipoVenda(idx, $event.target.value)"
+                                        >
+                                            <option value="">{{ tipoVenda ? `Igual ao orçamento (${ROTULOS_TIPO_VENDA[tipoVenda]})` : 'Igual ao orçamento' }}</option>
+                                            <option v-for="(rotulo, valor) in ROTULOS_TIPO_VENDA" :key="valor" :value="valor">{{ rotulo }}</option>
+                                        </select>
                                     </label>
 
                                     <span class="text-gray-400">Total do item {{ formatBRL(valorTotal(item, true)) }}</span>

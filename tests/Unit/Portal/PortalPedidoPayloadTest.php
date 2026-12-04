@@ -192,6 +192,38 @@ class PortalPedidoPayloadTest extends TestCase
         $this->assertSame([$esperado, $esperado], array_column($corpo['products'], 'invoiceType'));
     }
 
+    /**
+     * Tipo por ITEM (2026-12-04): o item com tipo próprio vai com ele; o vazio herda o
+     * do orçamento. Revenda no cabeçalho + serviço na linha 2 distingue as duas fontes.
+     */
+    public function test_cada_item_vai_com_o_proprio_tipo_e_o_vazio_herda_o_do_orcamento(): void
+    {
+        $corpo = $this->montar($this->orcamento(
+            [[], ['cod_produto' => 'P2', 'tipo_venda' => 'servico']],
+            ['tipo_venda' => 'revenda']
+        ));
+
+        $this->assertSame(['RESALE', 'SERVICE'], array_column($corpo['products'], 'invoiceType'));
+    }
+
+    public function test_consumo_e_revenda_em_itens_diferentes_e_recusado(): void
+    {
+        $this->expectException(PortalPedidoInvalidoException::class);
+        $this->expectExceptionMessageMatches('/Consumo.*Revenda/');
+
+        $this->montar($this->orcamento(
+            [[], ['cod_produto' => 'P2', 'tipo_venda' => 'revenda']],
+            ['tipo_venda' => 'consumo']
+        ));
+    }
+
+    public function test_conflito_de_tipos_so_entre_consumo_e_revenda(): void
+    {
+        $this->assertTrue(Orcamento::tiposDeVendaConflitam(['consumo', 'revenda', 'servico']));
+        $this->assertFalse(Orcamento::tiposDeVendaConflitam(['consumo', 'servico']));
+        $this->assertFalse(Orcamento::tiposDeVendaConflitam(['revenda', 'servico', null]));
+    }
+
     public function test_condicao_de_pagamento_vai_pelo_codigo_do_protheus(): void
     {
         $corpo = $this->montar($this->orcamento([[]], ['condicao_pagamento_codigo' => '067']));

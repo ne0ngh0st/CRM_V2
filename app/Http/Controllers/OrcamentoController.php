@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -796,6 +797,8 @@ class OrcamentoController extends Controller
                 'descricao' => $i->descricao,
                 'codProduto' => $i->cod_produto,
                 'quantidade' => (float) $i->quantidade,
+                // Só aparece no PDF quando o orçamento mistura tipos (ver temTiposDeVendaMistos).
+                'tipoVenda' => $i->tipoVendaEfetivo($orcamento),
             ])
             ->values();
 
@@ -911,7 +914,7 @@ class OrcamentoController extends Controller
     /** @return array{cliente_nome: string, cliente_cnpj: ?string, cliente_contato: ?string, condicao_pagamento_codigo: string, tipo_frete: string, tipo_venda: string, tipo_produto_servico: string, data_validade: ?string, observacoes: ?string, variacao_producao_personalizado: ?string, prazo_producao: ?string, garantia_imagem: ?string, texto_importante: ?string, itens: array} */
     private function validarOrcamento(Request $request): array
     {
-        return $request->validate([
+        $dados = $request->validate([
             'cliente_nome' => ['required', 'string', 'max:255'],
             'lead_id' => ['nullable', 'integer', 'exists:leads,id'],
             'cliente_cnpj' => ['nullable', 'string', 'max:18'],
@@ -947,9 +950,25 @@ class OrcamentoController extends Controller
             'itens.*.valor_unitario' => ['required', 'numeric', 'min:0'],
             'itens.*.preco_tabela' => ['nullable', 'numeric', 'min:0'],
             'itens.*.calcula_ipi' => ['nullable', 'boolean'],
+            // Vazio = herda o tipo do orçamento. Ver OrcamentoItem::tipoVendaEfetivo().
+            'itens.*.tipo_venda' => ['nullable', Rule::in(Orcamento::TIPOS_VENDA)],
             'itens.*.materia_prima_id' => ['nullable', 'integer', 'exists:etiquetas_materia_prima,id'],
             'itens.*.etiqueta_calc' => ['nullable', 'array'],
         ]);
+
+        /*
+         * Consumo e revenda no mesmo orçamento: o Portal recusaria o pedido com 409. Barra no
+         * SALVAR, não só no "Transformar em pedido" — descobrir isso com o orçamento já
+         * aceito pelo cliente obrigaria a refazer o documento.
+         */
+        $efetivos = collect($dados['itens'])->map(fn ($i) => ($i['tipo_venda'] ?? null) ?: $dados['tipo_venda']);
+        if (Orcamento::tiposDeVendaConflitam($efetivos)) {
+            throw ValidationException::withMessages([
+                'itens' => 'Venda (consumo) e Venda (revenda) não podem estar no mesmo orçamento: o pedido no Portal só aceita um dos dois. Serviço pode ser misturado com qualquer um. Separe em dois orçamentos.',
+            ]);
+        }
+
+        return $dados;
     }
 
     /**
@@ -983,8 +1002,13 @@ class OrcamentoController extends Controller
             $valorTotal += $valorItemTotal;
 
             $tipoItem = $item['tipo_item'];
-            // Etiqueta nunca incide IPI, independente do que foi enviado.
-            $calculaIpi = $tipoItem === 'etiqueta' ? false : (bool) ($item['calcula_ipi'] ?? true);
+            // Vazio = herda o do orçamento (null no banco, não uma cópia do cabeçalho).
+            $tipoVenda = ($item['tipo_venda'] ?? null) ?: null;
+            // Etiqueta nunca incide IPI, e item marcado como serviço também não (serviço
+            // não tem IPI), independente do que foi enviado.
+            $calculaIpi = ($tipoItem === 'etiqueta' || $tipoVenda === 'servico')
+                ? false
+                : (bool) ($item['calcula_ipi'] ?? true);
 
             OrcamentoItem::create([
                 'orcamento_id' => $orcamento->id,
@@ -996,6 +1020,7 @@ class OrcamentoController extends Controller
                 'valor_total' => $valorItemTotal,
                 'preco_tabela' => $item['preco_tabela'] ?? null,
                 'calcula_ipi' => $calculaIpi,
+                'tipo_venda' => $tipoVenda,
                 'etiqueta_calc' => $item['etiqueta_calc'] ?? null,
                 'materia_prima_id' => $item['materia_prima_id'] ?? null,
             ]);
@@ -1291,6 +1316,7 @@ class OrcamentoController extends Controller
                 'valorUnitario' => (float) $i->valor_unitario,
                 'precoTabela' => $i->preco_tabela !== null ? (float) $i->preco_tabela : null,
                 'calculaIpi' => (bool) $i->calcula_ipi,
+                'tipoVenda' => $i->tipo_venda,
                 'etiquetaCalc' => $i->etiqueta_calc,
                 'materiaPrimaId' => $i->materia_prima_id,
             ], $isAdmin ? [] : ['etiquetaCalc', 'materiaPrimaId']))->values(),

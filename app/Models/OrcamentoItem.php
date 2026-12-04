@@ -19,6 +19,7 @@ class OrcamentoItem extends Model
         'valor_total',
         'preco_tabela',
         'calcula_ipi',
+        'tipo_venda',
         'etiqueta_calc',
         'materia_prima_id',
     ];
@@ -47,6 +48,15 @@ class OrcamentoItem extends Model
     public function materiaPrima(): BelongsTo
     {
         return $this->belongsTo(EtiquetaMateriaPrima::class, 'materia_prima_id');
+    }
+
+    /**
+     * O tipo de venda que vale para este item: o dele, ou o do orçamento quando vazio.
+     * É o único jeito de ler o tipo de um item (payload do Portal, PDF, validação).
+     */
+    public function tipoVendaEfetivo(?Orcamento $orcamento = null): ?string
+    {
+        return $this->tipo_venda ?? ($orcamento ?? $this->orcamento)?->tipo_venda;
     }
 
     /**

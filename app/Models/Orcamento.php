@@ -16,6 +16,33 @@ class Orcamento extends Model
      */
     public const TIPOS_VENDA = ['consumo', 'revenda', 'servico'];
 
+    /** Rótulos para o PDF. ⚠️ Espelho de ROTULOS_TIPO_VENDA em resources/js/constants/orcamentos.js. */
+    public const ROTULOS_TIPO_VENDA = ['consumo' => 'Venda (consumo)', 'revenda' => 'Venda (revenda)', 'servico' => 'Serviço'];
+
+    /**
+     * Consumo e revenda não podem estar no mesmo pedido (o Portal recusa com 409). Serviço
+     * mistura com qualquer um. Recebe os tipos EFETIVOS dos itens (ver
+     * OrcamentoItem::tipoVendaEfetivo()); nulos são ignorados.
+     *
+     * @param  iterable<?string>  $tipos
+     */
+    public static function tiposDeVendaConflitam(iterable $tipos): bool
+    {
+        $tipos = collect($tipos)->filter()->unique();
+
+        return $tipos->contains('consumo') && $tipos->contains('revenda');
+    }
+
+    /** Se os itens têm mais de um tipo de venda efetivo (o PDF passa a mostrar o tipo na linha). */
+    public function temTiposDeVendaMistos(): bool
+    {
+        return $this->itens
+            ->map(fn (OrcamentoItem $i) => $i->tipoVendaEfetivo($this))
+            ->filter()
+            ->unique()
+            ->count() > 1;
+    }
+
     /**
      * Aceite do CLIENTE — o vendedor registra. Nulo = aguardando resposta.
      *

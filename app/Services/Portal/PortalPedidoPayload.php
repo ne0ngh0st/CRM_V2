@@ -71,10 +71,8 @@ class PortalPedidoPayload
             );
         }
 
-        $invoiceType = $this->invoiceType($orcamento);
-
         $products = $itens
-            ->map(fn (OrcamentoItem $item) => $this->montarItem($item, $orcamento, $invoiceType))
+            ->map(fn (OrcamentoItem $item) => $this->montarItem($item, $orcamento, $this->invoiceType($item->tipoVendaEfetivo($orcamento))))
             ->values()
             ->all();
 
@@ -173,23 +171,24 @@ class PortalPedidoPayload
             'productCode' => $codigo,
             'quantity' => $this->quantidadeInteira($item),
             'unitPrice' => $this->precoEmCentavos($item, $orcamento),
-            // Um tipo para o pedido inteiro: o Portal não aceita consumo e revenda juntos.
+            // Tipo do ITEM (o dele ou o do orçamento). Consumo + revenda é barrado em
+            // garantirTiposDeNotaCompativeis(), e antes disso no salvar do orçamento.
             'invoiceType' => $invoiceType,
             'orderLine' => (string) $item->id,
         ];
     }
 
     /**
-     * O tipo de venda escolhido no orçamento → enum do Portal. No Protheus ele decide a
+     * O tipo de venda de um item (ver OrcamentoItem::tipoVendaEfetivo()) → enum do Portal. No Protheus ele decide a
      * TES: consumo e revenda têm tributação diferente na NF-e, então não existe default
      * seguro — orçamento sem tipo é recusado (o modal pede antes de chegar aqui).
      *
      * ⚠️ Até 2026-10-01 isto era `config('portal.tipo_nota_padrao')` = SALE para TODO
      * pedido; o pedido 1133 do homolog entrou como consumo por isso.
      */
-    private function invoiceType(Orcamento $orcamento): string
+    private function invoiceType(?string $tipoVenda): string
     {
-        $chave = match ($orcamento->tipo_venda) {
+        $chave = match ($tipoVenda) {
             'consumo' => 'venda_consumo',
             'revenda' => 'venda_revenda',
             'servico' => 'servico',
@@ -279,9 +278,9 @@ class PortalPedidoPayload
 
     /**
      * ⚠️ Um pedido não aceita itens de Venda (Consumo) e Venda (Revenda) ao mesmo
-     * tempo. Hoje o CRM manda um tipo só para todos os itens, então isto nunca
-     * dispara — existe porque no dia em que houver tipo de nota POR ITEM, a regra tem
-     * que estar do nosso lado e não descoberta por um 409.
+     * tempo. Desde 2026-12-04 o tipo é por item e o salvar do orçamento já barra a
+     * mistura (Orcamento::tiposDeVendaConflitam()); isto fica como segunda trava, para
+     * orçamento salvo antes da regra ou tipo do cabeçalho escolhido no modal do pedido.
      *
      * @param  array<int, array<string, mixed>>  $products
      */

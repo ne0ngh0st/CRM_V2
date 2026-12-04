@@ -18,6 +18,10 @@
     $fontes = public_path('fonts/inter');
     $logo = public_path('images/autopel-logo.png');
     $ehProduto = $orcamento->tipo_produto_servico === 'produto';
+    // Orçamento com mais de um tipo de venda mostra o tipo embaixo da descrição (o cliente
+    // recebe notas separadas).
+    $tiposMistos = $orcamento->temTiposDeVendaMistos();
+    $rotulosTipoVenda = \App\Models\Orcamento::ROTULOS_TIPO_VENDA;
     $vendedor = $orcamento->user->display_name ?: $orcamento->user->name;
     $contatoVendedor = collect([\App\Support\Telefone::formatar($orcamento->user->telefone), $orcamento->user->email])->filter()->implode(' · ');
     $moeda = fn ($v) => number_format((float) $v, 2, ',', '.');
@@ -112,6 +116,7 @@
         table.itens .num { text-align: right; }
         table.itens .meio { text-align: center; color: #6B7280; }
         table.itens .cod { color: #6B7280; font-size: 8.5pt; }
+        table.itens .tipo-venda { color: #005A6F; font-size: 7.5pt; text-transform: uppercase; }
 
         /* ---------- Resumo financeiro ---------- */
         .resumo { border: 1px solid #E5E7EB; }
@@ -290,7 +295,7 @@
                 <tr>
                     <td class="meio">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</td>
                     <td class="cod">{{ $item['codProduto'] ?: '—' }}</td>
-                    <td>{{ $item['descricao'] }}</td>
+                    <td>{{ $item['descricao'] }}@if ($tiposMistos && $item['tipoVenda'])<br><span class="tipo-venda">{{ $rotulosTipoVenda[$item['tipoVenda']] ?? $item['tipoVenda'] }}</span>@endif</td>
                     <td class="num">{{ $ate3($item['quantidade']) }}</td>
                     @if ($ehProduto)
                         <td class="num">{{ $ate3($item['valorUnitarioSemIpi']) }}</td>
