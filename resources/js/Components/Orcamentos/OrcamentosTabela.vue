@@ -293,7 +293,7 @@ async function compartilharPdf(orcamento) {
                                 -->
                                 <!--
                                     Desabilitado com a frase do que falta: margem,
-                                    aceite do cliente.
+                                    aceite do cliente, ou o "em breve" da homologação.
                                     O estado vem do token `.tbl-acao:disabled`.
                                 -->
                                 <button
