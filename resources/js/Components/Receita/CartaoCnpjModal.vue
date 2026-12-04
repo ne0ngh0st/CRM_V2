@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import { computed, ref, watch } from 'vue';
 import ModalPadrao from '@/Components/ModalPadrao.vue';
 import StatusPill from '@/Components/StatusPill.vue';
@@ -229,7 +230,7 @@ const consultadoTexto = computed(() => {
                 </div>
                 <div>
                     <p :class="ROTULO">Contato na Receita</p>
-                    <p v-for="t in cartao.telefones" :key="t">{{ t }}</p>
+                    <p v-for="t in cartao.telefones" :key="t">{{ formatarTelefone(t) }}</p>
                     <p v-if="cartao.email" class="break-all">{{ cartao.email }}</p>
                     <p v-if="! cartao.telefones.length && ! cartao.email">—</p>
                 </div>

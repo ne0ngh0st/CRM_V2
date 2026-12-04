@@ -80,6 +80,49 @@ export function linkTelefone(telefone) {
         : `callto:${numeroParaRamal(telefone)}`;
 }
 
+/**
+ * Telefone para EXIBIR: "DDD NÚMERO", só dígitos e um espaço — "11 37825633",
+ * "21 998765432" (decisão do Tony, 2026-11-27). Sem DDD, só o número; 0800 fica
+ * "0800 7771234".
+ *
+ * ⚠️ O que não se reconhece volta como veio (texto livre, ramal, número estrangeiro):
+ * formatar errado é pior que não formatar. Campo com mais de um número separado por
+ * "/", ";" ou "," tem cada um formatado.
+ *
+ * Espelho de `App\Support\Telefone::formatar()` (PDF e Excel) — mudou aqui, muda lá.
+ */
+export function formatarTelefone(telefone) {
+    const original = String(telefone ?? '').trim();
+    if (!original) return original;
+
+    const partes = original.split(/\s*[\/;,|]\s*/);
+    if (partes.length > 1) {
+        return partes.map(formatarUm).join(' / ');
+    }
+
+    return formatarUm(original);
+}
+
+function formatarUm(texto) {
+    const bruto = String(texto).replace(/\D/g, '');
+    if (/^0?800\d{7}$/.test(bruto)) {
+        return `0800 ${bruto.slice(-7)}`;
+    }
+
+    let n = bruto.replace(/^0+/, '');
+    if (n.length >= 12 && n.startsWith(DDI_BR)) {
+        n = n.slice(DDI_BR.length);
+    }
+    if (n.length === 10 || n.length === 11) {
+        return `${n.slice(0, 2)} ${n.slice(2)}`;
+    }
+    if (n.length === 8 || n.length === 9) {
+        return n;
+    }
+
+    return String(texto).trim();
+}
+
 export function linkEmail(email) {
     return `mailto:${String(email ?? '').trim()}`;
 }

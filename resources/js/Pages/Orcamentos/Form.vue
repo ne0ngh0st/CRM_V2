@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import { resumo as resumoOrcamento } from '@/utils/orcamento';
 import { marcarVolta, urlDeRetorno } from '@/utils/retorno';
 import { computed, ref } from 'vue';
@@ -313,7 +314,7 @@ function salvar() {
                                 <DocLinha rotulo="Vendedor">
                                     <span class="doc-valor">{{ vendedor.nome || '—' }}</span>
                                     <p v-if="vendedor.telefone || vendedor.email" class="text-[0.7rem] font-normal text-gray-500">
-                                        {{ [vendedor.telefone, vendedor.email].filter(Boolean).join(' · ') }}
+                                        {{ [formatarTelefone(vendedor.telefone), vendedor.email].filter(Boolean).join(' · ') }}
                                     </p>
                                 </DocLinha>
                             </DocPainel>

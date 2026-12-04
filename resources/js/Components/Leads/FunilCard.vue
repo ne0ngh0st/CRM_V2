@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 /**
  * Um lead no quadro do funil.
  *
@@ -66,7 +67,7 @@ const rotuloProxima = computed(() =>
             {{ card.razaoSocial }}
         </p>
         <p v-if="card.local" class="truncate text-[0.65rem] leading-3 text-gray-400">{{ card.local }}</p>
-        <p v-if="card.telefone" class="mt-0.5 text-[0.65rem] leading-3 text-gray-500">{{ card.telefone }}</p>
+        <p v-if="card.telefone" class="mt-0.5 text-[0.65rem] leading-3 text-gray-500">{{ formatarTelefone(card.telefone) }}</p>
 
         <div class="mt-1.5 flex items-center justify-between gap-1">
             <!--

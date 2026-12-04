@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import { computed, reactive, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -132,7 +133,7 @@ function limparFiltros() {
 
 function abrirDetalhes(titulo, item, mapa) {
     detalhes.titulo = titulo;
-    detalhes.campos = mapa.map(([label, key]) => ({ label, value: item[key] }));
+    detalhes.campos = mapa.map(([label, key]) => ({ label, value: key === 'telefone' ? formatarTelefone(item[key]) : item[key] }));
     detalhes.show = true;
 }
 

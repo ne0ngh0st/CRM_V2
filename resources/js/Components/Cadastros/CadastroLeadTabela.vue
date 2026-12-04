@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import StatusPill from '@/Components/StatusPill.vue';
 
 defineProps({
@@ -31,7 +32,7 @@ const emit = defineEmits(['excluir']);
                         <span class="tbl-main max-w-[180px]" :title="item.razaoSocial">{{ item.razaoSocial }}</span>
                     </td>
                     <td class="tbl-td">{{ item.cnpj || '—' }}</td>
-                    <td class="tbl-td">{{ item.telefone }}</td>
+                    <td class="tbl-td">{{ formatarTelefone(item.telefone) }}</td>
                     <td class="tbl-td">
                         <span class="tbl-trunc max-w-[160px]" :title="item.email">{{ item.email }}</span>
                     </td>

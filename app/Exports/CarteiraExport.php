@@ -79,7 +79,7 @@ class CarteiraExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
         return [
             $cliente->razao_social,
             $cliente->cnpj,
-            $cliente->telefone,
+            \App\Support\Telefone::formatar($cliente->telefone),
             $cliente->email,
             $cliente->cod_grupo ? ($this->nomePorGrupo[$cliente->cod_grupo] ?? $cliente->cod_grupo) : null,
             $this->nomesPorCodVendedor[$cliente->cod_vendedor] ?? $cliente->cod_vendedor,

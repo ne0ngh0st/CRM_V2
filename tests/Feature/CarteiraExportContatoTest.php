@@ -74,7 +74,8 @@ class CarteiraExportContatoTest extends TestCase
         $linha = $export->map($export->query()->sole());
 
         $this->assertSame('SUPERMERCADO MODELO', $linha[0]);
-        $this->assertSame('(11) 98888-7777', $linha[2]);
+        // Formatado como na tela: "DDD NÚMERO" (App\Support\Telefone, 2026-11-27).
+        $this->assertSame('11 988887777', $linha[2]);
         $this->assertSame('compras@modelo.com.br', $linha[3]);
     }
 
@@ -101,7 +102,7 @@ class CarteiraExportContatoTest extends TestCase
         $export = $this->planilha($admin);
         $linhas = $export->query()->get()->map(fn ($c) => $export->map($c))->keyBy(0);
 
-        $this->assertSame('(11) 98888-7777', $linhas['COM TELEFONE'][2]);
+        $this->assertSame('11 988887777', $linhas['COM TELEFONE'][2]);
         $this->assertSame('a@modelo.com.br', $linhas['COM TELEFONE'][3]);
         $this->assertNull($linhas['SEM CONTATO'][2]);
         $this->assertNull($linhas['SEM CONTATO'][3]);

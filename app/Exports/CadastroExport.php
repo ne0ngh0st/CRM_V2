@@ -65,7 +65,7 @@ class CadastroExport implements FromQuery, WithHeadings, WithMapping, WithChunkR
                 $row->created_at?->format('d/m/Y H:i'),
                 $row->razao_social,
                 $row->cnpj,
-                $row->telefone,
+                \App\Support\Telefone::formatar($row->telefone),
                 $row->email,
                 $row->status,
             ],

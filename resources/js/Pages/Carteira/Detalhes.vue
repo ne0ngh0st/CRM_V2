@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import { ref, computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -94,7 +95,7 @@ const campos = [
     { label: 'Nome fantasia', valor: (c) => c.nomeFantasia ?? '—' },
     { label: 'Estado', valor: (c) => c.estado ?? '—' },
     { label: 'CEP', valor: (c) => c.cep ?? '—' },
-    { label: 'Telefone', valor: (c) => c.telefone ?? '—' },
+    { label: 'Telefone', valor: (c) => formatarTelefone(c.telefone) || '—' },
     { label: 'E-mail', valor: (c) => c.email ?? '—' },
     { label: 'Segmento', valor: (c) => c.segmento ?? '—' },
     { label: 'Vendedor', valor: (c) => c.vendedorNome ?? '—' },

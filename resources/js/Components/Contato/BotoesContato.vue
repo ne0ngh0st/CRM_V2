@@ -19,7 +19,7 @@
 import { computed } from 'vue';
 import ConfirmacaoModal from '@/Components/ConfirmacaoModal.vue';
 import { useConfirmacao } from '@/composables/useConfirmacao.js';
-import { linkEmail, linkTelefone, linkWhatsapp, temWhatsapp } from '@/utils/contato.js';
+import { formatarTelefone, linkEmail, linkTelefone, linkWhatsapp, temWhatsapp } from '@/utils/contato.js';
 
 const props = defineProps({
     telefone: { type: String, default: null },
@@ -68,7 +68,7 @@ async function presencial() {
     <button
         type="button"
         :disabled="!telefone"
-        :title="telefone ? `Realizar ligação — ${telefone}` : 'Telefone não cadastrado'"
+        :title="telefone ? `Realizar ligação — ${formatarTelefone(telefone)}` : 'Telefone não cadastrado'"
         class="tbl-acao tbl-acao-verde"
         @click="ligar"
     >
@@ -80,7 +80,7 @@ async function presencial() {
     <button
         type="button"
         :disabled="!podeWhatsapp"
-        :title="podeWhatsapp ? `Abrir WhatsApp — ${telefone}` : (telefone ? 'Telefone sem DDD — não dá pra abrir o WhatsApp' : 'Telefone não cadastrado')"
+        :title="podeWhatsapp ? `Abrir WhatsApp — ${formatarTelefone(telefone)}` : (telefone ? 'Telefone sem DDD — não dá pra abrir o WhatsApp' : 'Telefone não cadastrado')"
         class="tbl-acao tbl-acao-whats"
         @click="whatsapp"
     >

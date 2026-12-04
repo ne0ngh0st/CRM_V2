@@ -19,7 +19,7 @@
     $logo = public_path('images/autopel-logo.png');
     $ehProduto = $orcamento->tipo_produto_servico === 'produto';
     $vendedor = $orcamento->user->display_name ?: $orcamento->user->name;
-    $contatoVendedor = collect([$orcamento->user->telefone, $orcamento->user->email])->filter()->implode(' · ');
+    $contatoVendedor = collect([\App\Support\Telefone::formatar($orcamento->user->telefone), $orcamento->user->email])->filter()->implode(' · ');
     $moeda = fn ($v) => number_format((float) $v, 2, ',', '.');
     // Quantidade e preço unitário guardam 3 casas. Total de linha e do documento
     // continuam em centavos ($moeda): são round(qtd × unitário, 2).

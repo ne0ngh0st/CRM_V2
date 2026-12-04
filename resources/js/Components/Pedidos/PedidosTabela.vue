@@ -1,4 +1,5 @@
 <script setup>
+import { formatarTelefone } from '@/utils/contato.js';
 import { ref } from 'vue';
 import StatusPill from '@/Components/StatusPill.vue';
 import StatusPedidoPill from '@/Components/Pedidos/StatusPedidoPill.vue';
@@ -145,7 +146,7 @@ function formatQuantidade(valor) {
                                             </div>
                                             <div class="flex justify-between gap-2">
                                                 <dt class="text-gray-400">Telefone</dt>
-                                                <dd class="text-right">{{ pedido.cliente?.telefone ?? '—' }}</dd>
+                                                <dd class="text-right">{{ formatarTelefone(pedido.cliente?.telefone) || '—' }}</dd>
                                             </div>
                                             <div class="flex justify-between gap-2">
                                                 <dt class="text-gray-400">E-mail</dt>
