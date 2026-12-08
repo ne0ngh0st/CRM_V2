@@ -19,6 +19,8 @@ import { ROTULOS_STATUS_CARTEIRA, TONS_STATUS_CARTEIRA } from '@/constants/carte
 // (Regra de ouro nº 8: rótulo é decisão que mora num lugar só.)
 import StatusPedidoPill from '@/Components/Pedidos/StatusPedidoPill.vue';
 import MovimentoTotvs from '@/Components/Pedidos/MovimentoTotvs.vue';
+import ValorDoPedido from '@/Components/Pedidos/ValorDoPedido.vue';
+import OperacaoItem from '@/Components/Pedidos/OperacaoItem.vue';
 import { ROTULOS_TIPO_FATURAMENTO } from '@/constants/pedidos.js';
 import { marcarVolta, urlDeRetorno } from '@/utils/retorno';
 
@@ -225,7 +227,7 @@ const campos = [
                                             <StatusPedidoPill :status="pedido.status" :rotulo="pedido.statusRotulo" />
                                         </td>
                                         <td class="tbl-td">{{ pedido.itensCount }}</td>
-                                        <td class="tbl-td font-medium text-gray-800">{{ formatBRL(pedido.valorTotal) }}</td>
+                                        <td class="tbl-td"><ValorDoPedido :pedido="pedido" /></td>
                                     </tr>
                                     <tr v-if="expandido === pedido.id" class="bg-gray-50">
                                         <td colspan="7" class="p-4">
@@ -284,6 +286,7 @@ const campos = [
                                                         <th v-if="mostra.pesoItem" class="tbl-itens-th">Peso</th>
                                                         <th class="tbl-itens-th">Vlr. Unit.</th>
                                                         <th class="tbl-itens-th">Vlr. Total</th>
+                                                        <th class="tbl-itens-th">Operação</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="tbl-body">
@@ -300,6 +303,7 @@ const campos = [
                                                         <td v-if="mostra.pesoItem" class="tbl-itens-td">{{ formatPeso(item.pesoLinha) }}</td>
                                                         <td class="tbl-itens-td">{{ formatBRL(item.valorUnitario) }}</td>
                                                         <td class="tbl-itens-td font-medium text-gray-800">{{ formatBRL(item.valorTotal) }}</td>
+                                                        <td class="tbl-itens-td"><OperacaoItem :item="item" /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>

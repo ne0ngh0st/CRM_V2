@@ -164,7 +164,7 @@ class CatalogoDeExportacoes
     private function pedidosAbertos(Request $request): PlanoDeExportacao
     {
         $query = app(PedidoController::class)->listaQueryAbertos($request)
-            ->with('cliente:id,razao_social,cnpj')
+            ->with(['cliente:id,razao_social,cnpj', 'itens:id,pedido_id,tes,conta_venda'])
             ->withCount('itens');
 
         return new PlanoDeExportacao(new PedidoAbertoExport($query), 'pedidos-abertos', (clone $query)->count());
@@ -176,7 +176,7 @@ class CatalogoDeExportacoes
         $mes = max(1, min(12, (int) ($request->integer('mes') ?: now()->month)));
 
         $query = app(PedidoController::class)->listaQueryEmitidos($request)
-            ->with('cliente:id,razao_social,cnpj')
+            ->with(['cliente:id,razao_social,cnpj', 'itens:id,pedido_id,tes,conta_venda'])
             ->withCount('itens');
 
         // Ano e mês entram no nome porque são filtros ESTRUTURAIS desta tela: dois

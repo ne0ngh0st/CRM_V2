@@ -85,6 +85,7 @@ final class NumerosDoCliente implements Ferramenta
 
         $abertos = Pedido::query()
             ->naCarteiraAberta()
+            ->deVenda()
             ->whereIn('cliente_id', $filiaisVisiveis)
             ->selectRaw('COUNT(*) as qtd, COALESCE(SUM(valor_total), 0) as valor')
             ->first();

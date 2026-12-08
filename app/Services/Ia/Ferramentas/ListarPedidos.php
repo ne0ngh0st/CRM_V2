@@ -201,6 +201,10 @@ final class ListarPedidos implements Ferramenta
             default => $query->naCarteiraAberta(),
         };
 
+        // Remessa, transferência e bonificação pura ficam de fora, como no filtro padrão
+        // das telas de pedidos (TipoOperacao::PADRAO).
+        $query->deVenda();
+
         if ($situacao === 'atrasados' || $porAtraso) {
             // Atraso = dias desde a previsão de faturamento vencida (a conta do card).
             $query->whereNull('data_faturamento')

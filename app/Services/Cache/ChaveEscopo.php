@@ -88,8 +88,13 @@ final readonly class ChaveEscopo
      *   v9 → v10 (2026-09-29) — `pedidos-atencao` passou a contar só pedido em aberto que
      *   está no último relatório 200 (`Pedido::naCarteiraAberta()`). Pedido de mês
      *   anterior que já faturou deixava de sair da carteira. Muda de VALOR, não de forma.
+     *
+     *   v10 → v11 (2026-12-08) — `pedidos.valor_total` passou a ser só a VENDA (TES de
+     *   venda/serviço/entrega futura com financeiro) e as contagens ganharam `deVenda()`.
+     *   O 232 de dezembro já tinha entrado com remessa e transferência somadas: sem o bump,
+     *   o Painel seguiria com a venda dobrada por até 30 min depois do deploy.
      */
-    public const VERSAO = 'v10';
+    public const VERSAO = 'v11';
 
     private const PREFIXO = 'agg';
 

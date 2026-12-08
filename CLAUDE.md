@@ -3256,6 +3256,53 @@ cuja API de memória morava na KingHost. **Detalhe, armadilhas e migração: `do
   compra) para vendedor/supervisor/diretor/admin (vendedor desde 27/10; representante
   não), decidido no servidor.
 
+### TES no 232: venda é só TES de venda com financeiro — 2026-12-08
+
+Em 2026-12-07 o 232 ganhou `TES` e `DESC_TES` (34 colunas) e passou a trazer TODAS as
+saídas, com `GERAFINANCEIRO` "N" também: transferência entre filiais, remessa, troca,
+bonificação. Dezembro entrou em produção com R$ 16,7 mi disso somados a R$ 13,9 mi de
+venda, e a venda do Painel dobrou até o conserto.
+
+**Decisão do Tony (2026-12-08):** conta para venda e meta só item de TES de **venda,
+serviço ou faturamento de entrega futura** que **gera financeiro**. Bonificação, aparas e
+complementos de imposto NÃO contam (aparas gera financeiro e mesmo assim não conta).
+
+| O que se repete | Onde mora |
+|---|---|
+| Categoria de cada TES, o que conta, o recálculo, o rótulo | `App\Services\Pedidos\TipoOperacao` |
+| Cadastro das TES de saída | tabela `tes` ← `database/data/tes.json` (169, do "Relatório de TES" do Protheus) |
+| "Pedido conta como venda?" | `Pedido::scopeDeVenda()` (dentro de `contaComoVenda()` e `contaParaFaturamentoDe()`) |
+| Filtro "Operação" das telas | `Pedido::scopeDaOperacao()` + `TipoOperacao::opcoesDoFiltro()` |
+| Célula de valor / operação do item | `Components/Pedidos/ValorDoPedido.vue`, `OperacaoItem.vue` |
+
+- **`pedidos.valor_total` é SÓ a venda**; o resto vai para `valor_outros`. Por isso
+  Painel, /metas, resumo diário, IA e BI continuaram certos sem saber que existe TES. As
+  CONTAGENS precisam de `deVenda()` (pedido só de remessa tem valor 0, mas contaria 1).
+- ⚠️ **A regra é SQL e tem um dono só**: `TipoOperacao::recalcular()`. O import do 232
+  chama no fim de cada arquivo; `tes:importar` chama para a tabela inteira. Não
+  reescrever a regra em PHP no import.
+- **Categoria sai do CFOP** (3 últimos dígitos) em `TipoOperacao::deduzir()`, com duas
+  exceções pela finalidade: complemento (547/539/743 têm CFOP de venda) e aparas
+  (607/572 têm CFOP de outras). 5116/5117 é a REMESSA da entrega futura; a venda é o 5922.
+- **TES nova** (caso da 989): entra na tabela sem categoria, com o `DESC_TES`, conta pelo
+  `GERAFINANCEIRO` sozinho, e o import avisa. Para classificar: `php artisan tes:importar
+  "Relatório de TES.xls"` (regrava o JSON — commitar) e recalcula tudo.
+- ⚠️ O relatório de TES do Protheus **não traz "Gera Duplicata"**: quem diz se gera
+  financeiro é sempre a linha do 232.
+- **Arquivo de 32 colunas** (sem TES) continua contando tudo como venda — era o que ele
+  era. Vale até a base histórica ser regerada com TES.
+- **Telas**: filtro "Operação" em /pedidos-abertos e /pedidos-emitidos, padrão "Vendas"
+  (o mesmo recorte do Painel). Por categoria, o pedido entra se tem ALGUM item dela, e o
+  KPI de emitidos soma só os itens dela; em abertos é venda + outros do pedido inteiro
+  (aproximação aceita). Pedido sem venda mostra o valor das outras operações em cinza,
+  com pill; pedido misto mostra "+ R$ X fora da venda". Excel ganhou "Valor venda",
+  "Outras operações (R$)" e "Operações fora da venda".
+- **BI**: as views `vw_bi_fato_pedidos_*` filtram `i.conta_venda = 1`, para o relatório
+  não inchar sem mexer no .pbip. Analisar bonificação no BI = coluna nova + filtro nas
+  medidas, nunca tirar esse WHERE.
+- `ChaveEscopo::VERSAO` → `v11`.
+- Testes: `PedidosTipoOperacaoTest`.
+
 ### Produtos vêm do TOTVS (234 + 005), não mais do legado — 2026-10-29
 
 O V40826 não aparecia na busca do orçamento: `produtos` só era alimentado pelo

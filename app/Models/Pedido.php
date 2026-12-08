@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Pedidos\TipoOperacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,7 @@ class Pedido extends Model
     ];
 
     // ⚠️ `fora_do_200` fica FORA do $fillable: quem escreve é só o import do 200.
+    // ⚠️ `conta_venda` e `valor_outros` também: quem escreve é TipoOperacao::recalcular().
 
     protected function casts(): array
     {
@@ -53,6 +55,8 @@ class Pedido extends Model
             // o outro há dez minutos.
             'historico_em' => 'datetime',
             'valor_total' => 'decimal:2',
+            'valor_outros' => 'decimal:2',
+            'conta_venda' => 'boolean',
         ];
     }
 
@@ -96,7 +100,7 @@ class Pedido extends Model
      */
     public function scopeContaComoVenda(Builder $query): Builder
     {
-        return $query->where(fn (Builder $q) => $q
+        return $query->deVenda()->where(fn (Builder $q) => $q
             ->whereNotNull('data_faturamento')
             ->orWhere('data_pedido', '>=', self::limiteEmAberto()));
     }
@@ -135,8 +139,63 @@ class Pedido extends Model
     public function scopeContaParaFaturamentoDe(Builder $query, string $fimDoMes): Builder
     {
         return $query->naCarteiraAberta()
+            ->deVenda()
             ->where('data_previsao_faturamento', '<=', $fimDoMes)
             ->where('data_pedido', '>=', self::limiteEmAberto());
+    }
+
+    /**
+     * Pedido com pelo menos um item de VENDA (TES de venda/serviço/entrega futura que gera
+     * financeiro — ver App\Services\Pedidos\TipoOperacao).
+     *
+     * ⚠️ Toda métrica que CONTA pedido precisa disto. Somar `valor_total` já sai certo sem
+     * ele (pedido só de remessa tem valor_total 0), mas o COUNT não: em dezembro/2026 eram
+     * ~400 pedidos de remessa e transferência que inflariam "Pedidos emitidos" e
+     * "Em aberto" no Painel.
+     */
+    public function scopeDeVenda(Builder $query): Builder
+    {
+        return $query->where('pedidos.conta_venda', true);
+    }
+
+    /**
+     * Filtro "Operação" das telas de pedidos (valor já passado por TipoOperacao::doFiltro()).
+     *
+     * - `venda` (padrão): pedido com item de venda — o mesmo recorte das métricas;
+     * - `todas`: sem recorte;
+     * - uma categoria (bonificação, remessa...): pedido com ALGUM item daquela categoria,
+     *   inclusive o pedido de venda que leva uma bonificação junto.
+     */
+    public function scopeDaOperacao(Builder $query, string $operacao): Builder
+    {
+        if ($operacao === TipoOperacao::TODAS) {
+            return $query;
+        }
+
+        if ($operacao === TipoOperacao::PADRAO) {
+            return $query->deVenda();
+        }
+
+        return $query->whereExists(function ($sub) use ($operacao) {
+            $sub->selectRaw('1')
+                ->from('pedido_itens as pi')
+                ->leftJoin('tes as t', 't.codigo', '=', 'pi.tes')
+                ->whereColumn('pi.pedido_id', 'pedidos.id');
+
+            $operacao === TipoOperacao::NAO_CLASSIFICADA
+                ? $sub->whereNotNull('pi.tes')->whereNull('t.categoria')
+                : $sub->where('t.categoria', $operacao);
+        });
+    }
+
+    /**
+     * O valor que a tela mostra para o pedido: a venda, ou — para pedido sem item de
+     * venda (remessa, transferência) — o valor das outras operações. Assim a linha da
+     * remessa não aparece como "R$ 0,00".
+     */
+    public function valorExibido(): float
+    {
+        return $this->conta_venda ? (float) $this->valor_total : (float) $this->valor_outros;
     }
 
     /**

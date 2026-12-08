@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Pedido;
+use App\Services\Pedidos\TipoOperacao;
 use App\Services\Pedidos\StatusPedidoResolver;
 use App\Services\Vendedores\NomeVendedorResolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +36,7 @@ class PedidoAbertoExport implements FromQuery, WithHeadings, WithMapping, WithCh
 
     public function headings(): array
     {
-        return ['Pedido', 'Cliente', 'CNPJ', 'Vendedor', 'Data Pedido', 'Previsão Faturamento', 'Valor Total', 'Status', 'Movimento no TOTVS', 'Movimento em', 'Itens'];
+        return ['Pedido', 'Cliente', 'CNPJ', 'Vendedor', 'Data Pedido', 'Previsão Faturamento', 'Valor venda', 'Outras operações (R$)', 'Operações fora da venda', 'Status', 'Movimento no TOTVS', 'Movimento em', 'Itens'];
     }
 
     /** @param  Pedido  $pedido */
@@ -48,7 +49,7 @@ class PedidoAbertoExport implements FromQuery, WithHeadings, WithMapping, WithCh
             $this->nomesPorCodVendedor[$pedido->cod_vendedor] ?? $pedido->cod_vendedor,
             optional($pedido->data_pedido)->format('d/m/Y'),
             optional($pedido->data_previsao_faturamento)->format('d/m/Y'),
-            (float) $pedido->valor_total,
+            ...self::colunasDeOperacao($pedido),
             /*
              * ⚠️ O RÓTULO, nunca o valor do enum. A planilha vai para fora do
              * sistema e ninguém de fora sabe o que é `bloqueio_estoque`. Vem do
@@ -62,6 +63,18 @@ class PedidoAbertoExport implements FromQuery, WithHeadings, WithMapping, WithCh
             optional($pedido->historico_em)->format('d/m/Y H:i'),
             $pedido->itens_count,
         ];
+    }
+
+    /**
+     * Venda, outras operações e quais são — do mesmo TipoOperacao::doPedido() da tela.
+     *
+     * @return array{0: float, 1: float, 2: string}
+     */
+    private static function colunasDeOperacao(Pedido $pedido): array
+    {
+        $op = TipoOperacao::doPedido($pedido);
+
+        return [$op['valorVenda'], $op['valorOutros'], implode(', ', $op['operacoes'])];
     }
 
     public function chunkSize(): int

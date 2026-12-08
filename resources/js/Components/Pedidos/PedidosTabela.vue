@@ -3,6 +3,8 @@ import { formatarTelefone } from '@/utils/contato.js';
 import { ref } from 'vue';
 import StatusPill from '@/Components/StatusPill.vue';
 import StatusPedidoPill from '@/Components/Pedidos/StatusPedidoPill.vue';
+import ValorDoPedido from '@/Components/Pedidos/ValorDoPedido.vue';
+import OperacaoItem from '@/Components/Pedidos/OperacaoItem.vue';
 import MovimentoTotvs from '@/Components/Pedidos/MovimentoTotvs.vue';
 import { ROTULOS_SITUACAO_PEDIDO, TONS_SITUACAO_PEDIDO } from '@/constants/pedidos.js';
 
@@ -39,7 +41,7 @@ function formatQuantidade(valor) {
                     <th class="tbl-th">Vendedor</th>
                     <th class="tbl-th">Data Pedido</th>
                     <th class="tbl-th">Previsão Faturamento</th>
-                    <th class="tbl-th">Valor Total</th>
+                    <th class="tbl-th">Valor</th>
                     <th class="tbl-th">Status</th>
                     <th class="tbl-th">Itens</th>
                 </tr>
@@ -81,7 +83,7 @@ function formatQuantidade(valor) {
                                 <template v-if="pedido.diasAtraso"> · {{ pedido.diasAtraso }}d</template>
                             </StatusPill>
                         </td>
-                        <td class="tbl-td font-medium text-gray-800" data-rotulo="Valor total">{{ formatBRL(pedido.valorTotal) }}</td>
+                        <td class="tbl-td" data-rotulo="Valor"><ValorDoPedido :pedido="pedido" /></td>
                         <td class="tbl-td" data-rotulo="Status">
                             <StatusPedidoPill :status="pedido.status" :rotulo="pedido.statusRotulo" />
                         </td>
@@ -116,6 +118,7 @@ function formatQuantidade(valor) {
                                                     <th class="tbl-itens-th">Qtd. Liberada</th>
                                                     <th class="tbl-itens-th">Vlr. Unit.</th>
                                                     <th class="tbl-itens-th">Vlr. Total</th>
+                                                    <th class="tbl-itens-th">Operação</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="tbl-body">
@@ -129,6 +132,7 @@ function formatQuantidade(valor) {
                                                     </td>
                                                     <td class="tbl-itens-td">{{ formatBRL(item.valorUnitario) }}</td>
                                                     <td class="tbl-itens-td font-medium text-gray-800">{{ formatBRL(item.valorTotal) }}</td>
+                                                    <td class="tbl-itens-td"><OperacaoItem :item="item" /></td>
                                                 </tr>
                                             </tbody>
                                         </table>

@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Pedido;
+use App\Services\Pedidos\TipoOperacao;
 use App\Services\Vendedores\NomeVendedorResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -30,7 +31,7 @@ class PedidoEmitidoExport implements FromQuery, WithHeadings, WithMapping, WithC
 
     public function headings(): array
     {
-        return ['Pedido', 'Cliente', 'CNPJ', 'Vendedor', 'Data Pedido', 'Faturamento', 'Valor Total', 'Itens'];
+        return ['Pedido', 'Cliente', 'CNPJ', 'Vendedor', 'Data Pedido', 'Faturamento', 'Valor venda', 'Outras operações (R$)', 'Operações fora da venda', 'Itens'];
     }
 
     /** @param  Pedido  $pedido */
@@ -43,9 +44,21 @@ class PedidoEmitidoExport implements FromQuery, WithHeadings, WithMapping, WithC
             $this->nomesPorCodVendedor[$pedido->cod_vendedor] ?? $pedido->cod_vendedor,
             optional($pedido->data_pedido)->format('d/m/Y'),
             optional($pedido->data_faturamento)->format('d/m/Y') ?: 'Em aberto',
-            (float) $pedido->valor_total,
+            ...self::colunasDeOperacao($pedido),
             $pedido->itens_count,
         ];
+    }
+
+    /**
+     * Venda, outras operações e quais são — do mesmo TipoOperacao::doPedido() da tela.
+     *
+     * @return array{0: float, 1: float, 2: string}
+     */
+    private static function colunasDeOperacao(Pedido $pedido): array
+    {
+        $op = TipoOperacao::doPedido($pedido);
+
+        return [$op['valorVenda'], $op['valorOutros'], implode(', ', $op['operacoes'])];
     }
 
     public function chunkSize(): int

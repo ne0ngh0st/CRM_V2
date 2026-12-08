@@ -122,6 +122,7 @@ class ExportacaoController extends Controller
             'visao_supervisor' => 'Supervisor',
             'visao_vendedor' => 'Vendedor',
             'cotacao' => 'Cotação nº',
+            'operacao' => 'Operação',
         ];
 
         /*
@@ -141,6 +142,11 @@ class ExportacaoController extends Controller
         foreach ($exportacao->filtros ?? [] as $chave => $valor) {
             if ($valor === null || $valor === '' || is_array($valor) || in_array($chave, $ignorar, true)) {
                 continue;
+            }
+
+            // Operação: o rótulo do filtro, nunca a chave (`transferencia`).
+            if ($chave === 'operacao') {
+                $valor = collect(\App\Services\Pedidos\TipoOperacao::opcoesDoFiltro())->firstWhere('valor', $valor)['rotulo'] ?? $valor;
             }
 
             $itens[] = [

@@ -25,6 +25,7 @@ const filtros = reactive({
     busca: props.filtros.busca || '',
     situacao: props.filtros.situacao || 'todos',
     status: props.filtros.status || '',
+    operacao: props.filtros.operacao || 'venda',
     data_inicio: props.filtros.data_inicio || '',
     data_fim: props.filtros.data_fim || '',
     ordenar: props.filtros.ordenar || 'previsao_asc',
@@ -49,7 +50,7 @@ function onBuscaInput() {
 
 function limparFiltros() {
     Object.assign(filtros, {
-        busca: '', situacao: 'todos', status: '', data_inicio: '', data_fim: '',
+        busca: '', situacao: 'todos', status: '', operacao: 'venda', data_inicio: '', data_fim: '',
         ordenar: 'previsao_asc', visao_diretor: '', visao_supervisor: '', visao_vendedor: '',
     });
     aplicarFiltros();
@@ -67,7 +68,7 @@ function formatBRL(valor) {
  * do Excel responde outra pergunta ("o arquivo sai recortado?") e aí a busca conta.
  */
 const filtrosAtivos = computed(() => contarFiltrosAtivos(filtros, [
-    'status', 'data_inicio', 'data_fim',
+    'status', ['operacao', 'venda'], 'data_inicio', 'data_fim',
     ['situacao', 'todos'], 'visao_diretor', 'visao_supervisor', 'visao_vendedor',
 ]));
 
@@ -143,6 +144,16 @@ const temFiltrosAtivos = computed(() => filtrosAtivos.value > 0 || filtros.busca
                             um pedido em aberto pode ter. Antes eram os 6 valores crus do
                             enum, dos quais 5 devolviam a tela vazia.
                         -->
+                        <!--
+                            Operação = tipo da TES. O padrão "Vendas" é o mesmo recorte do
+                            Painel e do /metas; as outras opções mostram o que o 232 traz e
+                            não conta como venda (bonificação, remessa, transferência...).
+                            Opções e rótulos vêm do servidor (TipoOperacao::opcoesDoFiltro).
+                        -->
+                        <FilterField label="Operação" :model-value="filtros.operacao" @update:model-value="(v) => { filtros.operacao = v; aplicarFiltros(); }">
+                            <option v-for="o in opcoes.operacoes" :key="o.valor" :value="o.valor">{{ o.rotulo }}</option>
+                        </FilterField>
+
                         <FilterField label="Etapa no TOTVS" :model-value="filtros.status" @update:model-value="(v) => { filtros.status = v; aplicarFiltros(); }">
                             <option value="">Todas</option>
                             <option v-for="s in opcoes.status" :key="s.valor" :value="s.valor">{{ s.rotulo }}</option>

@@ -1809,7 +1809,7 @@ class CarteiraController extends Controller
     {
         $this->autorizarCliente($request, $cliente);
 
-        $pedidosBase = Pedido::query()->where('cliente_id', $cliente->id);
+        $pedidosBase = Pedido::query()->deVenda()->where('cliente_id', $cliente->id);
 
         $qtdPedidos = (clone $pedidosBase)->count();
         $volumeTotal = (float) (clone $pedidosBase)->sum('valor_total');
@@ -1824,7 +1824,7 @@ class CarteiraController extends Controller
             // Os itens vêm junto (uma query a mais pra página inteira, não uma por
             // pedido) porque a linha é expansível. São só 20 pedidos por página —
             // o cliente com mais pedidos da base tem 32 no total.
-            ->with('itens:id,pedido_id,cod_produto,descricao,nota_fiscal,quantidade,quantidade_liberada,peso_liquido,valor_unitario,valor_total')
+            ->with('itens:id,pedido_id,cod_produto,descricao,nota_fiscal,quantidade,quantidade_liberada,peso_liquido,valor_unitario,valor_total,tes,conta_venda')
             ->withCount('itens')
             ->orderByDesc('data_pedido')
             ->paginate(20)
@@ -1835,7 +1835,8 @@ class CarteiraController extends Controller
                 'dataPedido' => optional($p->data_pedido)->format('d/m/Y'),
                 'dataFaturamento' => optional($p->data_faturamento)->format('d/m/Y'),
                 ...$this->statusPedido->paraTela($p),
-                'valorTotal' => (float) $p->valor_total,
+                'valorTotal' => $p->valorExibido(),
+                ...\App\Services\Pedidos\TipoOperacao::doPedido($p),
                 'itensCount' => $p->itens_count,
                 'emAberto' => $p->data_faturamento === null,
                 // Campos fiscais e logísticos: vêm do RLT 232 e ficam nulos até o
@@ -1865,6 +1866,7 @@ class CarteiraController extends Controller
                         : null,
                     'valorUnitario' => (float) $i->valor_unitario,
                     'valorTotal' => (float) $i->valor_total,
+                    ...\App\Services\Pedidos\TipoOperacao::doItem($i),
                 ])->all(),
             ]);
 

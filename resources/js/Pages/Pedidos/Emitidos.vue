@@ -42,6 +42,7 @@ const filtros = reactive({
     mes: String(props.filtros.mes),
     busca: props.filtros.busca || '',
     faturamento: props.filtros.faturamento || '',
+    operacao: props.filtros.operacao || 'venda',
     ordenar: props.filtros.ordenar || 'data_pedido_desc',
     visao_diretor: props.visao.visaoDiretor || '', visao_supervisor: props.visao.visaoSupervisor || '',
     visao_vendedor: props.visao.visaoVendedor || '',
@@ -73,6 +74,7 @@ function limparFiltros() {
         mes: String(new Date().getMonth() + 1),
         busca: '',
         faturamento: '',
+        operacao: 'venda',
         ordenar: 'data_pedido_desc',
         visao_diretor: '', visao_supervisor: '',
         visao_vendedor: '',
@@ -86,7 +88,7 @@ function limparFiltros() {
  * filtros que eu não pedi". Quem declara o período é o subtítulo do PageHero.
  */
 const filtrosAtivos = computed(() => contarFiltrosAtivos(filtros, [
-    'faturamento', 'visao_diretor', 'visao_supervisor', 'visao_vendedor',
+    'faturamento', ['operacao', 'venda'], 'visao_diretor', 'visao_supervisor', 'visao_vendedor',
 ]));
 
 const temFiltrosAtivos = computed(() => filtrosAtivos.value > 0 || filtros.busca !== '');
@@ -117,7 +119,7 @@ const periodoLabel = computed(() => {
                         </svg>
                     </template>
                     <template #subtitle>
-                        Todos os pedidos emitidos no período {{ periodoLabel }} — mesma base da Home (meta de venda).
+                        Pedidos emitidos no período {{ periodoLabel }}. Com a operação "Vendas", é a mesma base do Painel e da meta de venda.
                     </template>
                     <template #meta>
                         <button type="button" class="min-w-[84px]" @click="setFaturamento('')">
@@ -130,7 +132,7 @@ const periodoLabel = computed(() => {
                             <KpiTile :value="kpis.emAberto" label="Ainda abertos" :tone="filtros.faturamento === 'aberto' ? 'warn' : 'default'" />
                         </button>
                         <div>
-                            <KpiTile :value="formatBRL(kpis.valorTotal)" label="Valor total" compact />
+                            <KpiTile :value="formatBRL(kpis.valorTotal)" :label="filtros.operacao === 'venda' ? 'Valor de venda' : 'Valor'" compact />
                         </div>
                     </template>
                     <template #filtrosFixos>
@@ -163,6 +165,16 @@ const periodoLabel = computed(() => {
 
                         <FilterField label="Mês" :model-value="filtros.mes" @update:model-value="(v) => { filtros.mes = v; aplicarFiltros(); }">
                             <option v-for="m in MESES" :key="m.value" :value="String(m.value)">{{ m.label }}</option>
+                        </FilterField>
+
+                        <!--
+                            Operação = tipo da TES. O padrão "Vendas" é o mesmo recorte do
+                            Painel e do /metas; as outras opções mostram o que o 232 traz e
+                            não conta como venda (bonificação, remessa, transferência...).
+                            Opções e rótulos vêm do servidor (TipoOperacao::opcoesDoFiltro).
+                        -->
+                        <FilterField label="Operação" :model-value="filtros.operacao" @update:model-value="(v) => { filtros.operacao = v; aplicarFiltros(); }">
+                            <option v-for="o in opcoes.operacoes" :key="o.valor" :value="o.valor">{{ o.rotulo }}</option>
                         </FilterField>
 
                         <FiltrosDeVisao :visao="visao" :filtros="filtros" @aplicar="aplicarFiltros" />

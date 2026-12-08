@@ -3,6 +3,7 @@
 namespace App\Services\PowerBi;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * As views `vw_bi_*` que o Power BI lê, no schema `bi`.
@@ -121,6 +122,19 @@ class ViewsBi
     {
         return 'LEFT JOIN '.SchemaBi::tabela('de_para_municipio')." {$alias}
             ON {$alias}.uf = {$uf} AND {$alias}.nome_norm = ".self::nomeMunicipio($municipio);
+    }
+
+    /**
+     * Filtro de item de venda (`pedido_itens.conta_venda`, 2026-12-08).
+     *
+     * ⚠️ Condicional à coluna existir: as migrations antigas do BI (2026-09-16, 09-29)
+     * chamam `recriar()`, que lê ESTA SQL — a de hoje —, num banco em que a coluna ainda
+     * não foi criada (`migrate:fresh` da suíte, banco novo). Sem a checagem elas quebram.
+     * A migration `2026_12_08_100100` recria as views já com o filtro.
+     */
+    private static function soItemDeVenda(string $conector): string
+    {
+        return Schema::hasColumn('pedido_itens', 'conta_venda') ? $conector.' i.conta_venda = 1' : '';
     }
 
     private static function a(string $tabela): string
@@ -338,7 +352,8 @@ class ViewsBi
             LEFT JOIN '.self::a('clientes').' c ON c.id = p.cliente_id
             '.self::joinMunicipio('dp', 'c.estado', 'c.municipio').'
             WHERE p.data_faturamento IS NULL
-              AND p.fora_do_200 = 0'; // espelho do 200, igual a Pedido::naCarteiraAberta()
+              AND p.fora_do_200 = 0 -- espelho do 200, igual a Pedido::naCarteiraAberta()
+              '.self::soItemDeVenda('AND'); // só item de venda: ver vwBiFatoPedidosEmitidos()
     }
 
     /**
@@ -350,6 +365,12 @@ class ViewsBi
      * - `REPRES` = nome do vendedor do pedido; `SUPERVISOR` = nome do supervisor dele
      *   (decisão do Tony, 2026-09-16) — os dois pela `vw_bi_dim_vendedor`, para o nome
      *   ser o mesmo da dimensão.
+     *
+     * ⚠️ SÓ ITEM DE VENDA (`conta_venda = 1`, 2026-12-08). Desde 2026-12-07 o 232 traz
+     * remessa, transferência e bonificação; as medidas do relatório somam `VLR_TOTAL` sem
+     * filtro e, com essas linhas, a venda de dezembro dobraria no BI. Filtrar aqui mantém
+     * o BI igual ao Painel sem mexer no .pbip. Se um dia o BI quiser analisar bonificação,
+     * é coluna nova + filtro nas medidas, não tirar este WHERE.
      */
     private static function vwBiFatoPedidosEmitidos(): string
     {
@@ -391,7 +412,8 @@ class ViewsBi
             LEFT JOIN '.self::a('segmentos').' s ON s.codigo = c.cod_segmento
             LEFT JOIN '.self::a('produtos')." pr ON pr.cod_produto = i.cod_produto
             LEFT JOIN {$vendedor} v ON v.cod_vendedor = p.cod_vendedor
-            LEFT JOIN {$vendedor} sup ON sup.cod_vendedor = v.cod_supervisor";
+            LEFT JOIN {$vendedor} sup ON sup.cod_vendedor = v.cod_supervisor
+            ".self::soItemDeVenda('WHERE');
     }
 
     /**

@@ -1,0 +1,1016 @@
+[
+ {
+  "codigo": "501",
+  "cfop": "5101",
+  "texto_padrao": "VENDAS",
+  "finalidade": "VENDA PRODUTO C ICMS C IPI NA BASE"
+ },
+ {
+  "codigo": "502",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD S/ICMS C/IPI"
+ },
+ {
+  "codigo": "503",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD C/ICMS C/IPI"
+ },
+ {
+  "codigo": "504",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD S/ IMPOSTO"
+ },
+ {
+  "codigo": "505",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD C/ICMS S/IPI"
+ },
+ {
+  "codigo": "506",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD C/ICMS S/ IPI RED 33,33"
+ },
+ {
+  "codigo": "507",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD C/ICMS C/IPI NA BASE E RED 33,33"
+ },
+ {
+  "codigo": "508",
+  "cfop": "5401",
+  "texto_padrao": "VENDA PROD C ST",
+  "finalidade": "VENDA PROD C/SUBST TRIBUT C/IPI"
+ },
+ {
+  "codigo": "509",
+  "cfop": "5401",
+  "texto_padrao": "VENDA PROD C ST",
+  "finalidade": "VENDA PROD C/SUBST S/IPI"
+ },
+ {
+  "codigo": "510",
+  "cfop": "5401",
+  "texto_padrao": "VENDA PRODUCAO ESTAB. C/ OPERACAO SUJEITO SUBST.TRIBUT.",
+  "finalidade": "VENDA PROD C/SUBST C/IPI CONSUMO"
+ },
+ {
+  "codigo": "511",
+  "cfop": "5119",
+  "texto_padrao": "VENDA DE MERCADORIA P/ CONTA E ORDEM",
+  "finalidade": "VENDA DE MERCADORIA P/ CONTA E ORDEM S/ ST"
+ },
+ {
+  "codigo": "512",
+  "cfop": "5119",
+  "texto_padrao": "VENDA DE MERCADORIA P/ CONTA E ORDEM",
+  "finalidade": "VENDA DE MERCADORIA P/ CONTA E ORDEM C/ ST"
+ },
+ {
+  "codigo": "513",
+  "cfop": "5118",
+  "texto_padrao": "VENDA DE PRODUCAO P/ CONTA E ORDEM",
+  "finalidade": "VENDA DE PRODUCAO P/ CONTA E ORDEM"
+ },
+ {
+  "codigo": "514",
+  "cfop": "5915",
+  "texto_padrao": "REMESSA PARA CONSERTO",
+  "finalidade": "REMESSA PARA CONSERTO"
+ },
+ {
+  "codigo": "515",
+  "cfop": "5916",
+  "texto_padrao": "DEVOLUCAO DE CONSERTO",
+  "finalidade": "DEVOLUCAO DE CONSERTO"
+ },
+ {
+  "codigo": "516",
+  "cfop": "5551",
+  "texto_padrao": "VENDA DE IMOBILIZADO",
+  "finalidade": "VENDA DE ATIVO IMOBILIZADO"
+ },
+ {
+  "codigo": "517",
+  "cfop": "5116",
+  "texto_padrao": "VENDA POR CONTA E ORDEM",
+  "finalidade": "REMESSA POR CONTA E ORDEM"
+ },
+ {
+  "codigo": "518",
+  "cfop": "5117",
+  "texto_padrao": "VENDA ENTREGA FUTURA",
+  "finalidade": "REMESSA DE MERCADORIA VENDA ENTREGA FUTURA"
+ },
+ {
+  "codigo": "519",
+  "cfop": "5109",
+  "texto_padrao": "VENDA PRODUCAO DO ESTAB. DESTINADA A Z.FRANCA DE MANAUS",
+  "finalidade": "VENDA ZONA FRANCA MANAUS"
+ },
+ {
+  "codigo": "520",
+  "cfop": "5101",
+  "texto_padrao": "VENDA DE PRODUCAO DO ESTABELECIMENTO",
+  "finalidade": "VENDA PRODUCAO COM DIFAL"
+ },
+ {
+  "codigo": "521",
+  "cfop": "5102",
+  "texto_padrao": "REVENDA",
+  "finalidade": "VENDA COM C/ICMS S/IPI"
+ },
+ {
+  "codigo": "522",
+  "cfop": "5102",
+  "texto_padrao": "VENDA CMERCIALIZACAO",
+  "finalidade": "VENDA COM C/ICMS C/IPI"
+ },
+ {
+  "codigo": "523",
+  "cfop": "5102",
+  "texto_padrao": "VENDA CMERCIALIZACAO",
+  "finalidade": "VENDA COM C/ICMS C/IPI CONSUMIDOR FINAL"
+ },
+ {
+  "codigo": "524",
+  "cfop": "5102",
+  "texto_padrao": "VENDA CMERCIALIZACAO",
+  "finalidade": "VENDA S/ IMPOSTO S/ BAIXA"
+ },
+ {
+  "codigo": "525",
+  "cfop": "5403",
+  "texto_padrao": "VENDA MERC. RECEB.TERC. SUBST.TRIBUT. CONT. SUBSTITUTO",
+  "finalidade": "VENDA COM C/SUBST S/ IPI"
+ },
+ {
+  "codigo": "526",
+  "cfop": "5403",
+  "texto_padrao": "VENDA COM C ST",
+  "finalidade": "VENDA COM C/SUBST C IPI"
+ },
+ {
+  "codigo": "527",
+  "cfop": "5116",
+  "texto_padrao": "VENDA PRODUCAO ORIGINADA DE ENCOMENDA P/ ENTREGA FUTURA",
+  "finalidade": "REMESSA . P/ENTREGA FUTURA"
+ },
+ {
+  "codigo": "528",
+  "cfop": "5405",
+  "texto_padrao": "VENDA COM ST",
+  "finalidade": "VENDA COM C/SUBST ANTECIPADA"
+ },
+ {
+  "codigo": "529",
+  "cfop": "5117",
+  "texto_padrao": "VENDA MERC. RECEB. TERCEIROS ORIGINADA DE ENCOMENDA",
+  "finalidade": "REMESSA MERC P/ENTREGA FUTURA S/IMPOSTO"
+ },
+ {
+  "codigo": "530",
+  "cfop": "5101",
+  "texto_padrao": "VENDA DE PRODUCAO DO ESTABELECIMENTO",
+  "finalidade": "VENDA COM DIFAL S/ IPI"
+ },
+ {
+  "codigo": "531",
+  "cfop": "5401",
+  "texto_padrao": "VENDA PRODUCAO ESTAB. C/ OPERACAO SUJEITO SUBST.TRIBUT.",
+  "finalidade": "VENDA C/ SUB C/ST C/IVA E IPI NA BASE"
+ },
+ {
+  "codigo": "532",
+  "cfop": "5413",
+  "texto_padrao": "DEVOLUCAO MERC. DEST. USO/CONSUMO C/  SUBST. TRIBUTARIA",
+  "finalidade": "DEVOLUCAO DE MERCADORIA USO E CONSUMO S/ IMPOSTO"
+ },
+ {
+  "codigo": "533",
+  "cfop": "5552",
+  "texto_padrao": "TRANSFERENCIA DE BEM DO ATIVO IMOBILIZADO",
+  "finalidade": "TRANSFERENCIA IMOBILIZADO ENTRE FILIAIS"
+ },
+ {
+  "codigo": "534",
+  "cfop": "5206",
+  "texto_padrao": "ANULACAO VALOR RELATIVO AQUISICAO DE SERV. TRANSPORTE",
+  "finalidade": "ANULACAO DE TRANSPORTE"
+ },
+ {
+  "codigo": "535",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "BAIXA DE PRODUTO PARA CONSUMO"
+ },
+ {
+  "codigo": "536",
+  "cfop": "5102",
+  "texto_padrao": "VENDAS DE MERC. ADQUIRIDAS E/OU RECEBIDAS DE TERCEIROS",
+  "finalidade": "VENDA S/IMPOSTO C/ BAIXA"
+ },
+ {
+  "codigo": "537",
+  "cfop": "5116",
+  "texto_padrao": "VENDA PRODUCAO ORIGINADA DE ENCOMENDA P/ ENTREGA FUTURA",
+  "finalidade": "VENDA PROD C ENTREGA FUTURA"
+ },
+ {
+  "codigo": "538",
+  "cfop": "5201",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO C/ICMS C/IPI"
+ },
+ {
+  "codigo": "539",
+  "cfop": "5401",
+  "texto_padrao": "VENDA PRODUCAO ESTAB. C/ OPERACAO SUJEITO SUBST.TRIBUT.",
+  "finalidade": "COMPLEMENTO DE ST"
+ },
+ {
+  "codigo": "540",
+  "cfop": "5913",
+  "texto_padrao": "RETORNO DE MERCADORIA OU BEM PARA DEMONSTRACAO",
+  "finalidade": "DEVOLUCAO DE DEMONSTRACAO"
+ },
+ {
+  "codigo": "541",
+  "cfop": "5933",
+  "texto_padrao": "PRESTACAO DE SERVICO",
+  "finalidade": "PRESTACAO DE SERVICO SANTANA DE PARNAIBA"
+ },
+ {
+  "codigo": "542",
+  "cfop": "5933",
+  "texto_padrao": "PRESTACAO DE SERVICO TRIBUTADO PELO ISSQN",
+  "finalidade": "PRESTACAO DE SERVICO LINHARES"
+ },
+ {
+  "codigo": "543",
+  "cfop": "5933",
+  "texto_padrao": "SERVICO",
+  "finalidade": "SERVICO REMESSA CIELO"
+ },
+ {
+  "codigo": "544",
+  "cfop": "5922",
+  "texto_padrao": "LANC. EFET. SIMPLES FATURAMENTO DECOR.VENDA ENT. FUTURA",
+  "finalidade": "SIMPLES FATURAMENTO S/ IMPOSTO"
+ },
+ {
+  "codigo": "545",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "BAIXA DE MATERIAL PARA CONSUMO"
+ },
+ {
+  "codigo": "546",
+  "cfop": "5411",
+  "texto_padrao": "DEVOLUCAO COMPRA COMERCIALIZACAO C/  SUBST. TRIBUTARIA",
+  "finalidade": "DEVOLUCAO C/ ICMS IPI E ST"
+ },
+ {
+  "codigo": "547",
+  "cfop": "5101",
+  "texto_padrao": "VENDA DE PRODUCAO DO ESTABELECIMENTO",
+  "finalidade": "COMPLEMENTO DE ICMS"
+ },
+ {
+  "codigo": "548",
+  "cfop": "5201",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO S/ICMS S/IPI"
+ },
+ {
+  "codigo": "549",
+  "cfop": "5556",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "DEVOLUCAO USO E CONSUMO C/ ICMS"
+ },
+ {
+  "codigo": "550",
+  "cfop": "5151",
+  "texto_padrao": "TRANSFERENCIA PROD",
+  "finalidade": "TRANSFERENCIA ENTRE FILIAIS C/IPI RED ICMS"
+ },
+ {
+  "codigo": "551",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD C/ICMS C/IPI S/ EST"
+ },
+ {
+  "codigo": "552",
+  "cfop": "5914",
+  "texto_padrao": "REMESSA DE MERCADORIA OU BEM PARA EXPOSICAO OU FEIRA",
+  "finalidade": "REMESSA FEIRA E EXPOSICAO"
+ },
+ {
+  "codigo": "553",
+  "cfop": "5102",
+  "texto_padrao": "VENDAS DE MERC. ADQUIRIDAS E/OU RECEBIDAS DE TERCEIROS",
+  "finalidade": "VENDA MERCADORIA COM DIFAL"
+ },
+ {
+  "codigo": "554",
+  "cfop": "5109",
+  "texto_padrao": "VENDA PRODUCAO DO ESTAB. DESTINADA A Z.FRANCA DE MANAUS",
+  "finalidade": "VENDA ZONA FRANCA MANAUS C/ ICMS"
+ },
+ {
+  "codigo": "555",
+  "cfop": "5109",
+  "texto_padrao": "VENDA PRODUCAO DO ESTAB. DESTINADA A Z.FRANCA DE MANAUS",
+  "finalidade": "VENDA ZONA FRANCA MANAUS S/IPI"
+ },
+ {
+  "codigo": "556",
+  "cfop": "5921",
+  "texto_padrao": "DEVOLUCAO DE VASILHAME OU SACARIA",
+  "finalidade": "DEVOLUCAO VASILHAME OU SACARIA"
+ },
+ {
+  "codigo": "557",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO COM ICMS/ IPI"
+ },
+ {
+  "codigo": "558",
+  "cfop": "5908",
+  "texto_padrao": "REMESSA DE BEM POR CONTA DE CONTRATO DE COMODATO",
+  "finalidade": "REMESSA EM COMODATO S/ ICMS"
+ },
+ {
+  "codigo": "559",
+  "cfop": "5102",
+  "texto_padrao": "REVENDA",
+  "finalidade": "VENDA COM C/ICMS S/IPI S/EST"
+ },
+ {
+  "codigo": "560",
+  "cfop": "5902",
+  "texto_padrao": "DEV INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO DE INDUSTRIALIZACAO"
+ },
+ {
+  "codigo": "561",
+  "cfop": "5901",
+  "texto_padrao": "REMESSA PARA INDUSTR",
+  "finalidade": "REMESSA P/ INDUSTRIALIZACAO"
+ },
+ {
+  "codigo": "562",
+  "cfop": "5557",
+  "texto_padrao": "TRANSFERENCIA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "TRANSFERENCIA DE CONSUMO C/ ESTOQUE"
+ },
+ {
+  "codigo": "563",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA S/IPI"
+ },
+ {
+  "codigo": "564",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA C/ IPI NA BASE"
+ },
+ {
+  "codigo": "565",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO",
+  "finalidade": "BONIFICACAO S/ IPI"
+ },
+ {
+  "codigo": "566",
+  "cfop": "5920",
+  "texto_padrao": "REMESSA DE VASILHAME OU SACARIA",
+  "finalidade": "REMESSA DE EMBALAGENS"
+ },
+ {
+  "codigo": "567",
+  "cfop": "5557",
+  "texto_padrao": "TRANSFERENCIA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "TRANSFERENCIA DE CONSUMO S/ ESTOQUE"
+ },
+ {
+  "codigo": "568",
+  "cfop": "5557",
+  "texto_padrao": "TRANSFERENCIA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "TRANSFERENCIA DE CONSUMO S/ ESTOQUE"
+ },
+ {
+  "codigo": "569",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO MERCADORIA C/ICMS S/IPI"
+ },
+ {
+  "codigo": "570",
+  "cfop": "5208",
+  "texto_padrao": "DEVOLUCAO MERCADORIA RECEB. EM TRANSF. INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO DE TRANSFERENCIA C/IPI"
+ },
+ {
+  "codigo": "571",
+  "cfop": "5903",
+  "texto_padrao": "RETORNO MERC. RECEB. INDUSTRIALIZ. NAO APLIC.  PROCESSO",
+  "finalidade": "DEVOLUCAO DE INDUSTRIALIZACAO S/ PROCESSO"
+ },
+ {
+  "codigo": "572",
+  "cfop": "5949",
+  "texto_padrao": "VENDA DE APARAS",
+  "finalidade": "DESCARTE DE APARAS COM ESTOQUE"
+ },
+ {
+  "codigo": "573",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO S/ICMS S/IPI"
+ },
+ {
+  "codigo": "574",
+  "cfop": "5201",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO C/ICMS C/IPI S/ ESTOQUE"
+ },
+ {
+  "codigo": "575",
+  "cfop": "5102",
+  "texto_padrao": "VENDAS DE MERC. ADQUIRIDAS E/OU RECEBIDAS DE TERCEIROS",
+  "finalidade": "VENDA S/IMPOSTO C/ BAIXA (ICESP)"
+ },
+ {
+  "codigo": "576",
+  "cfop": "5116",
+  "texto_padrao": "VENDA PRODUCAO ORIGINADA DE ENCOMENDA P/ ENTREGA FUTURA",
+  "finalidade": "REMESSA . P/ENTREGA FUTURA S/ IMPOSTO"
+ },
+ {
+  "codigo": "577",
+  "cfop": "5910",
+  "texto_padrao": "REMESSA EM BONIFICACAO DOACAO OU BRINDE",
+  "finalidade": "BONIFICACAO S/ IPI S/EST"
+ },
+ {
+  "codigo": "578",
+  "cfop": "5411",
+  "texto_padrao": "DEVOLUCAO COMPRA COMERCIALIZACAO C/  SUBST. TRIBUTARIA",
+  "finalidade": "DEVOLUCAO S/ ICMS IPI E ST"
+ },
+ {
+  "codigo": "579",
+  "cfop": "5101",
+  "texto_padrao": "SAIDA TRIBUTADA",
+  "finalidade": "VENDA PRODUCAO S/ EST E S/ICMS"
+ },
+ {
+  "codigo": "580",
+  "cfop": "5102",
+  "texto_padrao": "VENDAS DE MERC. ADQUIRIDAS E/OU RECEBIDAS DE TERCEIROS",
+  "finalidade": "VENDA MERCADORIA S/ESTOQUE S ICMS"
+ },
+ {
+  "codigo": "581",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA MERC S/IMPOSTO"
+ },
+ {
+  "codigo": "582",
+  "cfop": "5151",
+  "texto_padrao": "TRANSFERENCIA PROD",
+  "finalidade": "TRANSFERENCIA ENTRE FILIAIS S/IPI RED ICMS"
+ },
+ {
+  "codigo": "583",
+  "cfop": "5906",
+  "texto_padrao": "RETORNO DE MERCADORIA DEPOSITADA EM DEPOSITO FECHADO",
+  "finalidade": "DEVOLUCAO DE ARMAZENAMENTO"
+ },
+ {
+  "codigo": "584",
+  "cfop": "5911",
+  "texto_padrao": "REMESSA DE AMOSTRA GRATIS",
+  "finalidade": "AMOSTRA GRATIS DE MERCADORIA C/ IPI NA BASE"
+ },
+ {
+  "codigo": "585",
+  "cfop": "5915",
+  "texto_padrao": "REMESSA DE MERCADORIA OU BEM PARA CONSERTO OU REPARO",
+  "finalidade": "REMESSA PARA CONSERTO C/ ESTOQUE"
+ },
+ {
+  "codigo": "586",
+  "cfop": "5120",
+  "texto_padrao": "VENDA MERC.REC. TERC. ENTR.DEST. P/VEND. EM VENDA ORDEM",
+  "finalidade": "VENDA A ORDEM"
+ },
+ {
+  "codigo": "587",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA C/ IPI"
+ },
+ {
+  "codigo": "588",
+  "cfop": "5901",
+  "texto_padrao": "REMESSA PARA INDUSTRIALIZACAO POR ENCOMENDA",
+  "finalidade": "REMESSA P/ INDUSTRIALIZACAO S/ESTOQUE"
+ },
+ {
+  "codigo": "589",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA C/ ICMS S/ BAIXA"
+ },
+ {
+  "codigo": "590",
+  "cfop": "5411",
+  "texto_padrao": "DEVOLUCAO COMPRA COMERCIALIZACAO C/  SUBST. TRIBUTARIA",
+  "finalidade": "DEVOLUCAO C/ ICMS IPI E ST"
+ },
+ {
+  "codigo": "591",
+  "cfop": "5556",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "DEVOLUCAO USO E CONSUMO C/ ICMS C/IPI"
+ },
+ {
+  "codigo": "592",
+  "cfop": "5109",
+  "texto_padrao": "VENDA PRODUCAO DO ESTAB. DESTINADA A Z.FRANCA DE MANAUS",
+  "finalidade": "VENDA ZONA FRANCA MANAUS C/ICMS"
+ },
+ {
+  "codigo": "593",
+  "cfop": "5201",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA INDUSTRIALIZACAO",
+  "finalidade": "DEVOLUCAO C/ICMS S/IPI"
+ },
+ {
+  "codigo": "594",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA EM GARANTIA C/ IPI NA BASE DE ICMS"
+ },
+ {
+  "codigo": "595",
+  "cfop": "5909",
+  "texto_padrao": "RETORNO DE BEM RECEBIDO POR CONTA CONTRATO DE COMODATO",
+  "finalidade": "DEVOLUCAO"
+ },
+ {
+  "codigo": "596",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA C/ ICMS C/IPI S/ESTOQUE"
+ },
+ {
+  "codigo": "597",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD S/ICMS S/IPI"
+ },
+ {
+  "codigo": "598",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA"
+ },
+ {
+  "codigo": "599",
+  "cfop": "5921",
+  "texto_padrao": "DEVOLUCAO DE VASILHAME OU SACARIA",
+  "finalidade": "DEVOLUCAO VASILHAME OU SACARIA C/ESTOQUE"
+ },
+ {
+  "codigo": "600",
+  "cfop": "5911",
+  "texto_padrao": "REMESSA DE AMOSTRA GRATIS",
+  "finalidade": "AMOSTRA GRATIS DE MERCADORIA C/ IMPOSTO"
+ },
+ {
+  "codigo": "601",
+  "cfop": "5553",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE BEM PARA O ATIVO IMOBILIZADO",
+  "finalidade": "DEVOLUCAO DE COMPRA DE BEM PARA O ATIVO IMOBILIZADO C/ ICMS"
+ },
+ {
+  "codigo": "602",
+  "cfop": "5553",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE BEM PARA O ATIVO IMOBILIZADO",
+  "finalidade": "DEVOLUCAO DE ATIVO IMOBILIZADO C/ ICMS"
+ },
+ {
+  "codigo": "603",
+  "cfop": "5911",
+  "texto_padrao": "REMESSA DE AMOSTRA GRATIS",
+  "finalidade": "AMOSTRA GRATIS DE MERCADORIA C/ ICMS"
+ },
+ {
+  "codigo": "604",
+  "cfop": "5918",
+  "texto_padrao": "DEVOLUCAO  MERC. EM CONSIGNACAO MERCANTIL OU INDUSTRIAL",
+  "finalidade": "DEVOLUCAO  MERC. EM CONSIGNACAO C/ICMS"
+ },
+ {
+  "codigo": "605",
+  "cfop": "5201",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA INDUSTRIALIZACAO",
+  "finalidade": "COMPLEMENTO DE ICMS DE DEVOLUCAO"
+ },
+ {
+  "codigo": "606",
+  "cfop": "5949",
+  "texto_padrao": "SIMPLES REMESSA",
+  "finalidade": "SIMPLES REMESSA"
+ },
+ {
+  "codigo": "607",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "VENDA DE APARAS"
+ },
+ {
+  "codigo": "608",
+  "cfop": "5949",
+  "texto_padrao": "SIMPLES REMESSA",
+  "finalidade": "REMESSA P/ TROCA C/ BAIXA S/ IMPOSTO"
+ },
+ {
+  "codigo": "609",
+  "cfop": "5124",
+  "texto_padrao": "INDUSTRIALIZACAO EFETUADA POR OUTRA EMPRESA",
+  "finalidade": "BENEFICIAMENTO S/ ICMS/IPI"
+ },
+ {
+  "codigo": "610",
+  "cfop": "5923",
+  "texto_padrao": "REMESSA POR CONTA E ORDEM",
+  "finalidade": "REMESSA DE MERCADORIA POR CONTA E ORDEM"
+ },
+ {
+  "codigo": "611",
+  "cfop": "5922",
+  "texto_padrao": "REMESSA DE PRODUCAO P/ CONTA E ORDEM",
+  "finalidade": "REMESSA DE PRODUCAO P/ CONTA E ORDEM"
+ },
+ {
+  "codigo": "612",
+  "cfop": "5949",
+  "texto_padrao": "REMESSA",
+  "finalidade": "SERVICO MATO GROSSO"
+ },
+ {
+  "codigo": "613",
+  "cfop": "5949",
+  "texto_padrao": "REMESSA TROCA",
+  "finalidade": "REMESSA TROCA C/ ICMS C/IPI"
+ },
+ {
+  "codigo": "614",
+  "cfop": "5949",
+  "texto_padrao": "SIMPLES REMESSA",
+  "finalidade": "SIMPLES REMESSA S/ BAIXA DE ESTOQUE S/ IMPOSTO"
+ },
+ {
+  "codigo": "615",
+  "cfop": "5949",
+  "texto_padrao": "REMESSA",
+  "finalidade": "REMESSA S/ BAIXA S/ IMPOSTO"
+ },
+ {
+  "codigo": "616",
+  "cfop": "5923",
+  "texto_padrao": "REMESSA  MERCADORIA P/ CONTA E ORDEM TERC. VENDA ORDEM",
+  "finalidade": "REMESSA CONTA E ORDEM S/ BAIXA ESTOQUE"
+ },
+ {
+  "codigo": "617",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA TROCA C/ IPI NA BASE DO ICMS"
+ },
+ {
+  "codigo": "618",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA FALTANTE S/ BAIXA"
+ },
+ {
+  "codigo": "619",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA EM GARANTIA C/ IPI NA BASE DE ICMS"
+ },
+ {
+  "codigo": "620",
+  "cfop": "5949",
+  "texto_padrao": "REMESSA TROCA",
+  "finalidade": "REMESSA TROCA C/ ICMS S/IPI"
+ },
+ {
+  "codigo": "621",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA C/ ICMS C/ BAIXA"
+ },
+ {
+  "codigo": "622",
+  "cfop": "5556",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "DEVOLUCAO USO E CONSUMO S/ICMS"
+ },
+ {
+  "codigo": "623",
+  "cfop": "5922",
+  "texto_padrao": "LANC. EFET. SIMPLES FATURAMENTO DECOR.VENDA ENT. FUTURA",
+  "finalidade": "SIMPLES FATURAMENTO C/ ICMS S/ IPI"
+ },
+ {
+  "codigo": "624",
+  "cfop": "5116",
+  "texto_padrao": "VENDA PRODUCAO ORIGINADA DE ENCOMENDA P/ ENTREGA FUTURA",
+  "finalidade": "VENDA  P/ENTREGA FUTURA S/ IMPOSTO"
+ },
+ {
+  "codigo": "625",
+  "cfop": "5910",
+  "texto_padrao": "REMESSA EM BONIFICACAO DOACAO OU BRINDE",
+  "finalidade": "BONIFICACAO ZONA FRANCA MANAUS  S/EST"
+ },
+ {
+  "codigo": "626",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO COM ICM (IPI NA BASE)"
+ },
+ {
+  "codigo": "627",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA EM GARANTIA C/ ICMS"
+ },
+ {
+  "codigo": "628",
+  "cfop": "5556",
+  "texto_padrao": "DEVOLUCAO DE COMPRA DE MATERIAL DE USO OU CONSUMO",
+  "finalidade": "DEVOLUCAO USO E CONSUMO C/ ICMS C/IPI NA BASE"
+ },
+ {
+  "codigo": "641",
+  "cfop": "5151",
+  "texto_padrao": "TRANSFERENCIA PROD",
+  "finalidade": "TRANSFERENCIA ENTRE FILIAIS C/IPI"
+ },
+ {
+  "codigo": "642",
+  "cfop": "5152",
+  "texto_padrao": "TRANSFERENCIA MERCADORIA ADQUIRIDA OU RECEBIDA TERCEIRO",
+  "finalidade": "TRANSFERENCIA DE COMERCIALIZACAO"
+ },
+ {
+  "codigo": "643",
+  "cfop": "5151",
+  "texto_padrao": "TRANSFERENCIA DE PRODUCAO DO ESTABELECIMENTO",
+  "finalidade": "TRANSFERENCIA IND S/IPI"
+ },
+ {
+  "codigo": "644",
+  "cfop": "5922",
+  "texto_padrao": "LANC. EFET. SIMPLES FATURAMENTO DECOR.VENDA ENT. FUTURA",
+  "finalidade": "SIMPLES FATURAMENTO S/ ICMS C/ IPI"
+ },
+ {
+  "codigo": "645",
+  "cfop": "5909",
+  "texto_padrao": "RETORNO DE BEM RECEBIDO POR CONTA CONTRATO DE COMODATO",
+  "finalidade": "RETORNO EM LOCACAO"
+ },
+ {
+  "codigo": "646",
+  "cfop": "5152",
+  "texto_padrao": "TRANSFERENCIA MERCADORIA ADQUIRIDA OU RECEBIDA TERCEIRO",
+  "finalidade": "TRANSFERENCIA DE COMERCIALIZACAO"
+ },
+ {
+  "codigo": "647",
+  "cfop": "5912",
+  "texto_padrao": "REMESSA DE MERCADORIA OU BEM PARA DEMONSTRACAO",
+  "finalidade": "REMESSA PARA DEMONSTRACAO"
+ },
+ {
+  "codigo": "648",
+  "cfop": "5912",
+  "texto_padrao": "REMESSA DE MERCADORIA OU BEM PARA DEMONSTRACAO",
+  "finalidade": "REMESSA PARA DEMONSTRACAO C/ IPI"
+ },
+ {
+  "codigo": "650",
+  "cfop": "5403",
+  "texto_padrao": "VENDA COM C ST",
+  "finalidade": "VENDA COM C/SUBST S/ IPI"
+ },
+ {
+  "codigo": "706",
+  "cfop": "5949",
+  "texto_padrao": "SIMPLES REMESSA",
+  "finalidade": "SIMPLES REMESSA C/ RETENCAO DE ISS"
+ },
+ {
+  "codigo": "741",
+  "cfop": "5933",
+  "texto_padrao": "PRESTACAO DE SERVICO",
+  "finalidade": "PRESTACAO DE SERVICO SANTANA DE PARNAIBA COM ISS RETIDO"
+ },
+ {
+  "codigo": "742",
+  "cfop": "5933",
+  "texto_padrao": "PRESTACAO DE SERVICO TRIBUTADO PELO ISSQN",
+  "finalidade": "PRESTACAO DE SERVICO LINHARES C/ ISS RETIDO"
+ },
+ {
+  "codigo": "743",
+  "cfop": "5202",
+  "texto_padrao": "SAIDA TRIBUTADA",
+  "finalidade": "COMPLEMENTO DE IPI"
+ },
+ {
+  "codigo": "744",
+  "cfop": "5922",
+  "texto_padrao": "LANC. EFET. SIMPLES FATURAMENTO DECOR.VENDA ENT. FUTURA",
+  "finalidade": "SIMPLES FATURAMENTO C/ ICMS S/ IPI"
+ },
+ {
+  "codigo": "745",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA EX"
+ },
+ {
+  "codigo": "746",
+  "cfop": "5202",
+  "texto_padrao": "SAIDA TRIBUTADA",
+  "finalidade": "DEVOLUCAO SEM IPI"
+ },
+ {
+  "codigo": "747",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO MERCADORIA C/ICMS S/IPI S/EST"
+ },
+ {
+  "codigo": "748",
+  "cfop": "5918",
+  "texto_padrao": "DEVOLUCAO  MERC. EM CONSIGNACAO MERCANTIL OU INDUSTRIAL",
+  "finalidade": "DEVOLUCAO  MERC. EM CONSIGNACAO C/ICMS C/IPI"
+ },
+ {
+  "codigo": "749",
+  "cfop": "5905",
+  "texto_padrao": "REMESSA PARA DEPOSITO FECHADO OU ARMAZEM GERAL",
+  "finalidade": "REMESSA ARMAZENAMENTO"
+ },
+ {
+  "codigo": "800",
+  "cfop": "5949",
+  "texto_padrao": "REMESSA TROCA",
+  "finalidade": "REMESSA TROCA C/ ICMS S/IPI"
+ },
+ {
+  "codigo": "815",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "TROCA COM C/SUBST S/ IPI"
+ },
+ {
+  "codigo": "842",
+  "cfop": "5933",
+  "texto_padrao": "PRESTACAO DE SERVICO TRIBUTADO PELO ISSQN",
+  "finalidade": "PRESTACAO DE SERVICO LINHARES"
+ },
+ {
+  "codigo": "843",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA TROCA EM GARANTIA SEM IMPOSTO"
+ },
+ {
+  "codigo": "846",
+  "cfop": "5101",
+  "texto_padrao": "VENDA DE PRODUCAO DO ESTABELECIMENTO",
+  "finalidade": "VENDA ZONA FRANCA MANAUS"
+ },
+ {
+  "codigo": "850",
+  "cfop": "5101",
+  "texto_padrao": "VENDA PRODUCAO",
+  "finalidade": "VENDA PROD S/ IMPOSTO"
+ },
+ {
+  "codigo": "851",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO DE MERCADORIA",
+  "finalidade": "BONIFICACAO DE MERCADORIA S/BAIXA"
+ },
+ {
+  "codigo": "899",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA S/ BAIXA ESTOQUE"
+ },
+ {
+  "codigo": "900",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA S/ BAIXA ESTOQUE"
+ },
+ {
+  "codigo": "901",
+  "cfop": "5917",
+  "texto_padrao": "REMESSA DE MERC. EM CONSIGNACAO MERCANTIL OU INDUSTRIAL",
+  "finalidade": "REMESSA PARA CONSIGNACAO"
+ },
+ {
+  "codigo": "902",
+  "cfop": "5102",
+  "texto_padrao": "REVENDA",
+  "finalidade": "VENDA COM C/ICMS S/IPI S/BAIXA"
+ },
+ {
+  "codigo": "903",
+  "cfop": "5405",
+  "texto_padrao": "VENDA COM ST",
+  "finalidade": "VENDA COM C/SUBST ANTECIPADA S/BAIXA"
+ },
+ {
+  "codigo": "904",
+  "cfop": "5918",
+  "texto_padrao": "DEVOLUCAO  MERC. EM CONSIGNACAO MERCANTIL OU INDUSTRIAL",
+  "finalidade": "DEVOLUCAO  MERC. EM CONSIGNACAO C/ICMS C/IPI NA BASE"
+ },
+ {
+  "codigo": "905",
+  "cfop": "7949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST.SERVICO NAO ESPECIFICADO",
+  "finalidade": "REMESSA PARA AMOSTRA GRATIS"
+ },
+ {
+  "codigo": "910",
+  "cfop": "5917",
+  "texto_padrao": "REMESSA DE MERC. EM CONSIGNACAO MERCANTIL OU INDUSTRIAL",
+  "finalidade": "REMESSA PARA CONSIGNACAO C/ BAIXA"
+ },
+ {
+  "codigo": "920",
+  "cfop": "5202",
+  "texto_padrao": "DEVOLUCAO DE COMPRA PARA COMERCIALIZACAO",
+  "finalidade": "DEVOLUCAO MERCADORIA C/ICMS S/IPI"
+ },
+ {
+  "codigo": "921",
+  "cfop": "5949",
+  "texto_padrao": "OUTRA SAIDA DE MERC. OU PREST. SERV. NAO ESPECIFICADO",
+  "finalidade": "REMESSA C/ ICMS C/ BAIXA  C /ST"
+ },
+ {
+  "codigo": "946",
+  "cfop": "5411",
+  "texto_padrao": "DEVOLUCAO COMPRA COMERCIALIZACAO C/  SUBST. TRIBUTARIA",
+  "finalidade": "DEVOLUCAO C/ ICMS IPI E ST"
+ },
+ {
+  "codigo": "950",
+  "cfop": "5403",
+  "texto_padrao": "VENDA MERC. RECEB.TERC. SUBST.TRIBUT. CONT. SUBSTITUTO",
+  "finalidade": "VENDA COM C/SUBST S/ IPI"
+ },
+ {
+  "codigo": "951",
+  "cfop": "5906",
+  "texto_padrao": "RETORNO DE MERCADORIA DEPOSITADA EM DEPOSITO FECHADO",
+  "finalidade": "DEVOLUCAO DE ARMAZENAMENTO"
+ },
+ {
+  "codigo": "955",
+  "cfop": "5109",
+  "texto_padrao": "VENDA PRODUCAO DO ESTAB. DESTINADA A Z.FRANCA DE MANAUS",
+  "finalidade": "VENDA PROD ZONA FRANCA"
+ },
+ {
+  "codigo": "965",
+  "cfop": "5910",
+  "texto_padrao": "BONIFICACAO",
+  "finalidade": "BONIFICACAO S/ IPI"
+ }
+]

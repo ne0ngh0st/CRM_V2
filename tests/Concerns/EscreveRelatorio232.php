@@ -4,7 +4,7 @@ namespace Tests\Concerns;
 
 /**
  * Escreve o relatório 232 ("Pedidos emitidos") como o TOTVS o exporta, com o cabeçalho
- * real de 32 colunas, na pasta e no nome da convenção atual (mês no nome).
+ * real de 32 colunas (ou 34, com TES/DESC_TES), na pasta e no nome da convenção atual (mês no nome).
  */
 trait EscreveRelatorio232
 {
@@ -22,6 +22,13 @@ trait EscreveRelatorio232
             'DESC_PROD', 'UND', 'PESO_LIQ', 'PRC_VENDA', 'QTDA_VENDA', 'DTA_LIBERADA',
             'VLR_TOTAL', 'DT_FATURAMENTO', 'NOTA_FISCAL', 'SERIE', 'TP_FAT', 'GERAFINANCEIRO',
         ];
+
+        // Formato de 34 colunas (desde 2026-12-07): só quando o caso usa TES. Os testes
+        // antigos continuam escrevendo o arquivo de 32 colunas, que ainda está na pasta.
+        if (array_filter($linhas, fn ($l) => array_key_exists('TES', $l)) !== []) {
+            $colunas[] = 'TES';
+            $colunas[] = 'DESC_TES';
+        }
 
         $padrao = [
             'FILIAL' => '05',
@@ -42,6 +49,7 @@ trait EscreveRelatorio232
             'NOTA_FISCAL' => '001123204',
             'SERIE' => '1',
             'TP_FAT' => 'PRODUTO',
+            'GERAFINANCEIRO' => 'S',
         ];
 
         $saida = ['232 - CONSULTA DE PEDIDOS EMITIDOS META DE VENDAS.RLT'.str_repeat(';', count($colunas) - 1)];

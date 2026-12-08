@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Pedidos\CadastroDeTes;
 use App\Services\Pedidos\StatusPedidoResolver;
+use App\Services\Pedidos\TipoOperacao;
 use App\Services\Totvs\ClientesLookup;
 use App\Services\Totvs\LeitorRelatorio;
 use App\Services\Totvs\Normalizador;
@@ -17,7 +19,7 @@ use RuntimeException;
  * 🥇 O 232 É A FONTE DA VENDA (decisão do Tony, 2026-09-25). Até esta data este comando
  * gravava só as linhas faturadas e os pedidos em aberto vinham do relatório 200. Os dois
  * relatórios não contam a mesma coisa: o 232 filtra pedido que GERA FINANCEIRO
- * (`GERAFINANCEIRO` vem "S" em 100% das linhas) e o 200 não — traz também remessa de
+ * (`GERAFINANCEIRO` vinha "S" em 100% das linhas até 2026-12-07 — ver TES abaixo) e o 200 não — traz também remessa de
  * almoxarifado virtual e transferência entre filiais. Setembro/2026 saiu R$ 61,5 mi no
  * CRM e no BI contra R$ 58,4 mi no Excel do 232: +R$ 12,7 mi de remessa do 200 e
  * −R$ 9,6 mi de pedido em aberto que o 200 (três dias mais velho) ainda não tinha.
@@ -27,6 +29,13 @@ use RuntimeException;
  * relatório soma), e o 200 passou a só atualizar o STATUS de pedido que este comando
  * trouxe ({@see ImportPedidosAbertosTotvs}). Resultado: o total do mês bate com o
  * Excel do 232 por construção.
+ *
+ * 🔀 TES (2026-12-07): o 232 passou a trazer TODAS as saídas — `GERAFINANCEIRO` "N"
+ * (transferência, remessa, bonificação, troca) e as colunas `TES`/`DESC_TES`. Tudo entra
+ * (o pedido de remessa aparece na tela, com o filtro "Operação"), mas `pedidos.valor_total`
+ * é só a VENDA: o resto vai para `valor_outros`. Quem decide o que é venda é
+ * {@see TipoOperacao}, chamado no fim de gravar(). Por isso o "bate com o Excel do 232"
+ * passou a ser "bate com o Excel do 232 filtrado nas TES de venda".
  *
  * ⚠️ RECORTE POR ARQUIVO: pedido com `data_pedido` dentro da faixa de datas de um
  * arquivo e que NÃO está nele é apagado. É o que tira as remessas que o 200 gravou
@@ -71,6 +80,9 @@ class ImportPedidosEmitidosTotvs extends Command
 
     protected $description = 'Importa os pedidos emitidos (abertos e faturados) do relatório 232 do TOTVS';
 
+    /** @var array<string, string> TES vistas nos arquivos desta rodada => DESC_TES */
+    private array $descricaoDasTes = [];
+
     public function handle(): int
     {
         $dryRun = (bool) $this->option('dry-run');
@@ -95,6 +107,20 @@ class ImportPedidosEmitidosTotvs extends Command
                 $totalItens += $itens;
             }
         });
+
+        // ⚠️ O aviso é a defesa contra TES nova: ela não some (conta pelo GERAFINANCEIRO),
+        // mas fica "não classificada" até alguém rodar `tes:importar` com o relatório novo.
+        $semCategoria = array_values(array_filter(
+            CadastroDeTes::naoClassificadas(),
+            fn (array $t) => isset($this->descricaoDasTes[$t['codigo']])
+        ));
+        if ($semCategoria !== []) {
+            $this->newLine();
+            $this->warn('TES sem categoria nos arquivos (contam pelo GERAFINANCEIRO; rodar tes:importar com o relatório de TES atualizado):');
+            foreach ($semCategoria as $t) {
+                $this->warn("  {$t['codigo']} {$t['texto']}");
+            }
+        }
 
         $prefixo = $dryRun ? '[dry-run] ' : '';
         $this->info($prefixo.'Pedidos emitidos gravados no total: '.number_format($totalPedidos, 0, ',', '.'));
@@ -251,9 +277,23 @@ class ImportPedidosEmitidosTotvs extends Command
             }
 
             $valor = Normalizador::numero($linha['VLR_TOTAL']);
+            // Bruto, provisório: TipoOperacao::recalcular() separa venda de "outros" logo
+            // depois de gravar os itens, na mesma transação. Ver gravar().
             $cabecalhos[$numero]['valor_total'] += $valor;
 
+            /*
+             * TES, DESC_TES e o "N" do GERAFINANCEIRO entraram em 2026-12-07. Arquivo antigo
+             * (32 colunas) não tem TES e só trazia linha com financeiro: `?? ''` + "não é N"
+             * deixa esses itens contando como venda, que é o que eles eram.
+             */
+            $tes = Normalizador::valorOuNull($linha['TES'] ?? '');
+            if ($tes !== null && ! isset($this->descricaoDasTes[$tes])) {
+                $this->descricaoDasTes[$tes] = (string) ($linha['DESC_TES'] ?? '');
+            }
+
             $itens[$numero][] = [
+                'tes' => $tes,
+                'gera_financeiro' => strtoupper($linha['GERAFINANCEIRO'] ?? '') !== 'N',
                 'cod_produto' => Normalizador::valorOuNull($linha['COD_PROD']),
                 'descricao' => $linha['DESC_PROD'],
                 'nota_fiscal' => Normalizador::valorOuNull($linha['NOTA_FISCAL']),
@@ -372,5 +412,23 @@ class ImportPedidosEmitidosTotvs extends Command
         if ($buffer !== []) {
             DB::table('pedido_itens')->insert($buffer);
         }
+
+        /*
+         * Separa venda de "outras operações" (bonificação, remessa, transferência...) e
+         * reescreve `pedidos.valor_total` só com a venda. É o MESMO método que o
+         * `tes:importar` chama depois de reclassificar uma TES — a regra existe uma vez.
+         */
+        CadastroDeTes::registrarDesconhecidas($this->descricaoDasTes);
+        TipoOperacao::recalcular($idPorNumero->values()->all());
+
+        $totais = DB::table('pedidos')->whereIn('id', $idPorNumero->values())
+            ->selectRaw('COALESCE(SUM(valor_total), 0) venda, COALESCE(SUM(valor_outros), 0) outros, COALESCE(SUM(conta_venda = 0), 0) sem_venda')
+            ->first();
+        $this->line(sprintf(
+            '  venda: R$ %s · outras operações: R$ %s (%s pedidos sem nenhum item de venda)',
+            number_format((float) $totais->venda, 2, ',', '.'),
+            number_format((float) $totais->outros, 2, ',', '.'),
+            number_format((int) $totais->sem_venda, 0, ',', '.')
+        ));
     }
 }

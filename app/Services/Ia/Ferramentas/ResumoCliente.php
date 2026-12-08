@@ -78,6 +78,7 @@ final class ResumoCliente implements Ferramenta
 
         $abertos = Pedido::query()
             ->naCarteiraAberta()
+            ->deVenda()
             ->where('cliente_id', $cliente->id)
             ->orderByDesc('data_pedido')
             ->limit(5)

@@ -8,6 +8,7 @@ use App\Models\Pedido;
 use App\Services\Dashboard\DashboardScopeResolver;
 use App\Services\Metas\MetaRankingResolver;
 use App\Services\Pedidos\StatusPedidoResolver;
+use App\Services\Pedidos\TipoOperacao;
 use App\Services\Vendedores\NomeVendedorResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,7 @@ class PedidoController extends Controller
         $dataFim = (string) $request->string('data_fim');
         $situacao = (string) $request->string('situacao') ?: 'todos';
         $ordenar = (string) $request->string('ordenar') ?: 'previsao_asc';
+        $operacao = TipoOperacao::doFiltro((string) $request->string('operacao'));
 
         $kpis = $this->kpisAbertos($request, $hoje, $em7Dias);
 
@@ -75,7 +77,8 @@ class PedidoController extends Controller
             'diasAtraso' => $p->data_previsao_faturamento && $p->data_previsao_faturamento->toDateString() < $hoje
                 ? (int) $p->data_previsao_faturamento->diffInDays(now())
                 : null,
-            'valorTotal' => (float) $p->valor_total,
+            'valorTotal' => $p->valorExibido(),
+            ...TipoOperacao::doPedido($p),
             ...$this->statusPedido->paraTela($p),
             'itens' => $p->itens->map(fn ($item) => [
                 'codProduto' => $item->cod_produto,
@@ -84,6 +87,7 @@ class PedidoController extends Controller
                 'quantidadeLiberada' => $item->quantidade_liberada !== null ? (float) $item->quantidade_liberada : null,
                 'valorUnitario' => (float) $item->valor_unitario,
                 'valorTotal' => (float) $item->valor_total,
+                ...TipoOperacao::doItem($item),
             ])->values(),
         ]);
 
@@ -98,8 +102,10 @@ class PedidoController extends Controller
                 'data_inicio' => $dataInicio,
                 'data_fim' => $dataFim,
                 'ordenar' => $ordenar,
+                'operacao' => $operacao,
             ],
             'opcoes' => [
+                'operacoes' => TipoOperacao::opcoesDoFiltro(),
                 /*
                  * ⚠️ Só os status que um pedido EM ABERTO pode ter, e cada um com o
                  * rótulo já resolvido no servidor.
@@ -141,13 +147,14 @@ class PedidoController extends Controller
     private function kpisAbertos(Request $request, string $hoje, string $em7Dias): array
     {
         $emRisco = '(data_previsao_faturamento < ? OR data_previsao_faturamento BETWEEN ? AND ?)';
+        $valor = self::expressaoDeValor(TipoOperacao::doFiltro((string) $request->string('operacao')));
 
         $linha = $this->baseQueryAbertos($request)
             ->selectRaw('COUNT(*) as total_aberto')
-            ->selectRaw('COALESCE(SUM(valor_total), 0) as valor_em_aberto')
+            ->selectRaw("COALESCE(SUM({$valor}), 0) as valor_em_aberto")
             ->selectRaw('COALESCE(SUM(data_previsao_faturamento < ?), 0) as atrasados', [$hoje])
             ->selectRaw('COALESCE(SUM(data_previsao_faturamento BETWEEN ? AND ?), 0) as vencendo', [$hoje, $em7Dias])
-            ->selectRaw("COALESCE(SUM(CASE WHEN {$emRisco} THEN valor_total END), 0) as valor_em_risco", [$hoje, $hoje, $em7Dias])
+            ->selectRaw("COALESCE(SUM(CASE WHEN {$emRisco} THEN {$valor} END), 0) as valor_em_risco", [$hoje, $hoje, $em7Dias])
             ->first();
 
         return [
@@ -169,7 +176,8 @@ class PedidoController extends Controller
         $dataInicio = (string) $request->string('data_inicio');
         $dataFim = (string) $request->string('data_fim');
 
-        $query = Pedido::query()->naCarteiraAberta();
+        $query = Pedido::query()->naCarteiraAberta()
+            ->daOperacao(TipoOperacao::doFiltro((string) $request->string('operacao')));
 
         if ($scope['codVendedores'] !== null) {
             $query->whereIn('cod_vendedor', $scope['codVendedores']);
@@ -272,11 +280,13 @@ class PedidoController extends Controller
             $faturamento = '';
         }
         $ordenar = (string) $request->string('ordenar') ?: 'data_pedido_desc';
+        $operacao = TipoOperacao::doFiltro((string) $request->string('operacao'));
 
         [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mes, $mes);
 
         // KPIs no período (sem filtro faturamento da listagem — chips continuam corretos).
-        $kpiBase = Pedido::query()->whereBetween('data_pedido', [$inicio, $fim]);
+        // A operação ENTRA: com o padrão "venda", o valor é o mesmo do Painel e do /metas.
+        $kpiBase = Pedido::query()->whereBetween('data_pedido', [$inicio, $fim])->daOperacao($operacao);
         if ($codVendedores !== null) {
             $kpiBase->whereIn('cod_vendedor', $codVendedores);
         }
@@ -289,7 +299,7 @@ class PedidoController extends Controller
 
         $kpis = [
             'total' => (clone $kpiBase)->count(),
-            'valorTotal' => (float) (clone $kpiBase)->sum('valor_total'),
+            'valorTotal' => $this->valorDaOperacao($kpiBase, $operacao),
             'faturados' => (clone $kpiBase)->whereNotNull('data_faturamento')->count(),
             'emAberto' => (clone $kpiBase)->emAberto()->count(),
         ];
@@ -321,7 +331,8 @@ class PedidoController extends Controller
             'carga' => $p->carga,
             'condicaoPagamento' => $p->condicao_pagamento,
             'faturado' => $p->data_faturamento !== null,
-            'valorTotal' => (float) $p->valor_total,
+            'valorTotal' => $p->valorExibido(),
+            ...TipoOperacao::doPedido($p),
             'itens' => $p->itens->map(fn ($item) => [
                 'codProduto' => $item->cod_produto,
                 'descricao' => $item->descricao,
@@ -329,6 +340,7 @@ class PedidoController extends Controller
                 'quantidadeLiberada' => $item->quantidade_liberada !== null ? (float) $item->quantidade_liberada : null,
                 'valorUnitario' => (float) $item->valor_unitario,
                 'valorTotal' => (float) $item->valor_total,
+                ...TipoOperacao::doItem($item),
             ])->values(),
         ]);
 
@@ -347,9 +359,11 @@ class PedidoController extends Controller
                 'busca' => $busca,
                 'faturamento' => $faturamento,
                 'ordenar' => $ordenar,
+                'operacao' => $operacao,
             ],
             'opcoes' => [
                 'anos' => range((int) now()->year, (int) now()->year - 2),
+                'operacoes' => TipoOperacao::opcoesDoFiltro(),
             ],
             'visao' => $this->scopeResolver->visaoParaTela($user, $scope),
         ]);
@@ -375,7 +389,8 @@ class PedidoController extends Controller
 
         [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mes, $mes);
 
-        $query = Pedido::query()->whereBetween('data_pedido', [$inicio, $fim]);
+        $query = Pedido::query()->whereBetween('data_pedido', [$inicio, $fim])
+            ->daOperacao(TipoOperacao::doFiltro((string) $request->string('operacao')));
 
         if ($scope['codVendedores'] !== null) {
             $query->whereIn('cod_vendedor', $scope['codVendedores']);
@@ -419,6 +434,41 @@ class PedidoController extends Controller
         };
 
         return $query;
+    }
+
+    /**
+     * O valor somado nos KPIs, coerente com o filtro "Operação":
+     *   - venda: só a venda (`valor_total`) — o mesmo número do Painel e do /metas;
+     *   - todas: venda + outras operações;
+     *   - uma categoria: só os ITENS daquela categoria (o pedido de venda que leva uma
+     *     bonificação junto entra no filtro "Bonificação" com o valor da bonificação).
+     */
+    private function valorDaOperacao(Builder $base, string $operacao): float
+    {
+        if ($operacao === TipoOperacao::PADRAO || $operacao === TipoOperacao::TODAS) {
+            return (float) (clone $base)->selectRaw('COALESCE(SUM('.self::expressaoDeValor($operacao).'), 0) as v')->value('v');
+        }
+
+        $itens = \Illuminate\Support\Facades\DB::table('pedido_itens as pi')
+            ->leftJoin('tes as t', 't.codigo', '=', 'pi.tes')
+            ->whereIn('pi.pedido_id', (clone $base)->select('pedidos.id'));
+
+        $operacao === TipoOperacao::NAO_CLASSIFICADA
+            ? $itens->whereNotNull('pi.tes')->whereNull('t.categoria')
+            : $itens->where('t.categoria', $operacao);
+
+        return (float) $itens->sum('pi.valor_total');
+    }
+
+    /**
+     * Coluna de valor de pedido para a operação (no nível do pedido, sem descer ao item).
+     * ⚠️ Em /pedidos-abertos o filtro por categoria usa venda + outros do pedido inteiro:
+     * aproximação aceita ali (o KPI é carteira, e pedido misto é minoria — 356 de 3.324
+     * em dez/2026); em /pedidos-emitidos o KPI desce ao item ({@see valorDaOperacao()}).
+     */
+    private static function expressaoDeValor(string $operacao): string
+    {
+        return $operacao === TipoOperacao::PADRAO ? 'valor_total' : '(valor_total + valor_outros)';
     }
 
     private function classificarSituacao(?Carbon $previsao, string $hoje, string $em7Dias): string
