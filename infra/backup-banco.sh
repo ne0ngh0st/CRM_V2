@@ -29,6 +29,10 @@ SEGREDOS=/root/crm-mysql.env
 LOCAL=/var/backups/crm
 
 [ "$(id -u)" = "0" ] || { echo "ERRO: rode como root (lê $SEGREDOS)."; exit 1; }
+# Um backup por vez: o cron e um disparo manual na mesma hora escrevem o MESMO arquivo e
+# um apaga o do outro (aconteceu em 2026-12-10). -n: o segundo desiste na hora.
+exec 9>/var/lock/crm-backup.lock
+flock -n 9 || { echo "[$(date -Is)] outro backup em andamento; saindo."; exit 0; }
 # shellcheck disable=SC1090
 . "$SEGREDOS"
 
