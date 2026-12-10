@@ -36,7 +36,7 @@ done
 [ "$(id -u)" = "0" ] || { echo "ERRO: rode como root."; exit 1; }
 # shellcheck disable=SC1090
 . "$SEGREDOS"
-ler_env() { grep -E "^$1=" "$APP_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '"'; }
+ler_env() { grep -E "^$1=" "$APP_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '"\r'; }
 mysql_root() { docker exec -i -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" crm-mysql mysql -uroot "$@"; }
 
 echo "==> Banco de destino: $BANCO"

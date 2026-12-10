@@ -32,7 +32,7 @@ LOCAL=/var/backups/crm
 # shellcheck disable=SC1090
 . "$SEGREDOS"
 
-ler_env() { grep -E "^$1=" "$APP_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '"'; }
+ler_env() { grep -E "^$1=" "$APP_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '"\r'; }
 BUCKET=$(ler_env AWS_BUCKET)
 REGIAO=$(ler_env AWS_DEFAULT_REGION)
 [ -n "$BUCKET" ] || { echo "ERRO: AWS_BUCKET vazio no .env."; exit 1; }
