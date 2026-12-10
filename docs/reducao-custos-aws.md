@@ -213,6 +213,54 @@ Itens originais da fase:
 
 ### Fase 3: servidor novo em Mumbai (produção intocada)
 
+**Decisões de 10/12:** sem Spot. Sem esperar a AWS consertar a IAM: a credencial vai por
+**chave de acesso no `.env`** (plano B).
+
+**Chave de acesso (substitui o instance profile enquanto a IAM não volta):**
+- Usuário IAM `crm-v2-app-chave`, com **as mesmas permissões da role `crm-v2-app`** e
+  nada além: políticas gerenciadas `crm-v2-s3` (só o bucket do CRM) e
+  `crm-v2-monitoramento` (métricas `CRM-V2` + SNS `crm-v2-*`), e a inline do Bedrock
+  (só o Sonnet 4.6).
+- A chave vai **só** para o `.env` do servidor (`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`).
+  Não é impressa, não vai para o repositório, não fica na máquina do Tony.
+- Quando a IAM voltar: trocar para instance profile, apagar as duas linhas do `.env`,
+  desativar e apagar a chave.
+
+**Modo teste — até a virada, o servidor novo não pode agir no mundo real.** Ele roda com
+uma cópia do banco de produção, e em produção hoje estão LIGADOS o Portal (pedido no
+SIC), o resumo diário por e-mail e o SMTP de verdade. No `.env` de teste:
+
+| Chave | Teste | Produção (na virada) |
+|---|---|---|
+| `APP_URL` | `https://crm-novo.autopel.online` | `https://crm.autopel.online` |
+| `MAIL_MAILER` | `log` | `smtp` |
+| `PORTAL_PEDIDOS_HABILITADO` | `false` | igual a SP |
+| `RESUMO_EQUIPE_HABILITADO` | `false` | igual a SP |
+| `RECEITA_INATIVACAO_HABILITADA` | `false` | igual a SP |
+| scheduler (cron) | **sem cron** | `configurar-daemons.sh unico` de novo |
+
+Sem scheduler também não há import do TOTVS, métrica no CloudWatch (que se misturaria com
+a de SP nos alarmes) nem aquecimento automático. ⚠️ O `artisan serve` não vem ao caso aqui
+(é nginx + FPM, que lê o `.env`), mas vale a regra de sempre: conferir pelo `.env`, nunca
+por variável de ambiente.
+
+Passos:
+1. Usuário IAM + chave (acima).
+2. Em `ap-south-1`, VPC padrão: SG `crm-v2-unico` com 22 só do IP da Autopel
+   (177.118.0.135), 80/443 abertos. Par de chaves `crm-v2` (a mesma de SP).
+3. EC2 `t4g.medium`, Ubuntu 24.04 ARM, 60 GB gp3, **sem** instance profile; Elastic IP.
+4. Route 53: `crm-novo.autopel.online` A → EIP (registro novo; o `crm.` não é tocado).
+5. `provisionar-servidor.sh unico` → `.env` em modo teste → `deploy.sh --migrar` →
+   `configurar-daemons.sh unico` → remover o cron do scheduler → certificado do `crm-novo`.
+6. Dump do RDS (a partir do app-2) → importar no `palma_v2` novo (`restaurar-banco.sh
+   --arquivo`), medindo o tempo. `cache:aquecer`.
+7. Ciclo do backup de verdade: `backup-banco.sh` → S3 → `restaurar-banco.sh` no
+   `palma_v2_restauro` → contagens → apagar o `palma_v2_restauro`.
+8. Regras de ciclo de vida no bucket (`backups/mysql/horario/` 2 dias, `diario/` 14 dias).
+9. Conferir pelo navegador (`crm-novo`): login, Painel, Carteira, sino, foto, Excel.
+
+Detalhe original:
+
 1. Criar VPC/SG em `ap-south-1`: 22 só do IP da Autopel; 80/443 aberto; 3306 fechado.
 2. EC2 `t4g.medium` Ubuntu 24.04 ARM, disco 60 GB gp3, IP público, IAM role com S3/Bedrock/CloudWatch.
 3. Provisionar, fazer deploy e restaurar uma CÓPIA do banco (dump do RDS).
