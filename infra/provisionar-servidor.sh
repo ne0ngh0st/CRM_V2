@@ -106,10 +106,14 @@ REDIS
   # Senhas geradas uma vez e guardadas só para o root. A do usuário `palma` vai para o
   # DB_PASSWORD do .env (o script imprime no fim).
   SEGREDOS=/root/crm-mysql.env
+  # ⚠️ umask DENTRO de um subshell. Solto, ele valeria para o resto do script: o crm.cnf
+  # e o 99-crm.ini do PHP nasceriam 600/root, e o MySQL (usuário mysql no container) e o
+  # PHP CLI (ubuntu) os ignorariam EM SILÊNCIO — o MySQL só avisa no log. Pego testando
+  # o container em 2026-12-10.
   if [ ! -f "$SEGREDOS" ]; then
-    umask 077
-    printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_PALMA_PASSWORD=%s\n' \
-      "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$SEGREDOS"
+    ( umask 077
+      printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_PALMA_PASSWORD=%s\n' \
+        "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$SEGREDOS" )
   fi
   # shellcheck disable=SC1090
   . "$SEGREDOS"
@@ -131,6 +135,9 @@ table_open_cache = 1000
 tmp_table_size = 64M
 max_heap_table_size = 64M
 CNF
+  # O mysqld ignora (só com aviso no log) arquivo de config gravável por todos, e não lê
+  # o que não consegue abrir. 644 é o único estado certo.
+  chmod 644 /etc/crm-mysql/crm.cnf
 
   if ! docker ps -a --format '{{.Names}}' | grep -qx crm-mysql; then
     docker run -d --name crm-mysql --restart unless-stopped \
@@ -150,6 +157,15 @@ CNF
   done
   echo ""
   docker exec crm-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT VERSION();" 2>/dev/null
+  # Config ignorada não dá erro: o MySQL sobe com o buffer pool padrão (128 MB) e o
+  # sistema fica lento sem motivo aparente. Conferir que o crm.cnf valeu.
+  BP=$(docker exec crm-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT @@innodb_buffer_pool_size" 2>/dev/null)
+  if [ "$BP" != "1610612736" ]; then
+    echo "ERRO: innodb_buffer_pool_size=$BP — o /etc/crm-mysql/crm.cnf não foi aplicado."
+    docker logs crm-mysql 2>&1 | grep -i 'config file' | tail -3
+    exit 1
+  fi
+  echo "    crm.cnf aplicado (buffer pool 1536 MB)"
 fi
 
 # Motor da Cotação (motor/cotacao): venv próprio, fora do repositório, no mesmo caminho do

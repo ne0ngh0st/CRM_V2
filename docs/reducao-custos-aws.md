@@ -162,9 +162,31 @@ sudo bash infra/restaurar-banco.sh --arquivo /tmp/dump.sql.gz --banco=palma_v2  
 (gzip -1), com o `mysqldump` 8.0 do Ubuntu contra o RDS 8.4, sem aviso nenhum. A janela da
 virada passa a ser decidida pelo tempo de IMPORTAÇÃO no `t4g.medium`, a medir na Fase 3.
 
-**Ainda não testado** (Docker local desligado; vai na Fase 3, no servidor real):
-`nginx -t` do vhost com os blocos do modo `unico`, o container do MySQL com o `crm.cnf`, e
-o ciclo backup → restauração.
+**Testado em containers locais em 10/12** (com o banco de DEV: 2,5 GB, 6 milhões de
+faturamentos, 76 tabelas):
+
+| Teste | Resultado |
+|---|---|
+| `nginx -t` do vhost `unico` (nginx 1.24, a do Ubuntu 24.04) | ✅ |
+| `X-Forwarded-For/Proto/Host` falsos do cliente → PHP recebe o IP e o esquema reais | ✅ |
+| `/app/...` vai para o proxy do Reverb, não para o PHP | ✅ |
+| Redis 7.0 aceita o snippet (volatile-lru, AOF, 128 MB) | ✅ |
+| MySQL 8.4 aplica o `crm.cnf` (buffer pool 1536 MB, sem perf schema, sem binlog) | ✅ após corrigir bug |
+| Dump do dev (8.0) → importação no 8.4: **6,5 min**, contagens idênticas | ✅ |
+| Backup (mysqldump 8.4 + zstd -3): **3,1 min, 166 MB**, termina com "Dump completed" | ✅ |
+| Restauração do backup num banco novo: **7,1 min**, 7 tabelas conferidas, todas iguais | ✅ |
+
+🐛 **Bug achado no teste e corrigido:** o `umask 077` do arquivo de senhas vazava para o
+resto do script, e o `crm.cnf` e o `99-crm.ini` do PHP CLI nasceriam 600/root. O MySQL
+ignora config que não consegue ler, ou que é gravável por todos, **só com um aviso no
+log**. O script agora confere `@@innodb_buffer_pool_size` e aborta se a config não valeu.
+
+Números de notebook com o container limitado a 2 GB: no `t4g.medium` a importação deve
+ficar entre 10 e 20 min. **A janela da virada é dominada pela importação** (o dump do RDS
+leva 45 s). Medir de novo na Fase 3.
+
+Não dá para testar fora do servidor real: o `provisionar-servidor.sh unico` de ponta a ponta
+(systemd, apt, certbot com DNS de verdade).
 
 Itens originais da fase:
 
