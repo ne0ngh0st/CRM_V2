@@ -1,0 +1,208 @@
+# Redução de custos da AWS: plano de execução
+
+> Decidido em 2026-12-10, depois da reunião da diretoria: **gastar o mínimo possível**.
+> Latência e redundância deixam de ser requisito ("se ficar ruim, não tem problema").
+> Este documento é o plano para revisar ANTES de executar. Nada aqui foi executado,
+> exceto onde está escrito ✅.
+
+## 1. Onde estamos
+
+Conta 890615325644. Ritmo de dezembro/2026: **~US$ 610/mês com imposto (~R$ 3.350)**.
+
+| O quê | Região | US$/mês |
+|---|---|---:|
+| RDS MySQL `db.t4g.medium` **Multi-AZ** + disco + backup | SP | 211 |
+| 2× EC2 `m7g.large` (app-1: web + Reverb; app-2: web + fila + scheduler) + discos | SP | 196 |
+| ALB | SP | 25 |
+| ElastiCache Redis `cache.t4g.micro` | SP | 22 |
+| IPv4 públicos (2 dos nós + 2 do ALB) | SP | 15 |
+| Gateway do Power BI (Windows `t3.large`, liga e desliga sozinho) + disco 50 GB | SP | ~15 |
+| Licitações: `t4g.medium` + bastion `t3.nano` + discos + 2 IPs | Virgínia | ~40 |
+| Bedrock (IA), S3, Route 53, Secrets Manager, KMS | — | ~15-20 |
+| Imposto (~13%) | — | ~70 |
+
+**Uso medido (14 dias até 08/12):** 58 mil requisições (~4 mil/dia), CPU média dos nós
+0,1% e 0,7%, RDS 7% de CPU com 1 conexão em média, Redis com 7 MB.
+**Banco:** 3,4 GB (`faturamentos` 2,3 GB, `pedido_itens` 750 MB). **S3:** 19 GB.
+
+Conclusão: quase toda a fatura é redundância (2 nós, Multi-AZ, ALB) somada ao fato de
+São Paulo ser **a região mais cara das 36** da AWS.
+
+## 2. Para onde vamos
+
+**Um servidor só para o CRM, em Mumbai (`ap-south-1`), a região mais barata da AWS**,
+com nginx, PHP-FPM, MySQL 8.4, Redis, fila, Reverb e scheduler dentro.
+Sem RDS, sem ElastiCache, sem ALB.
+
+Preço de `t4g.large` (8 GB) por região, sob demanda: Mumbai US$ 32,70 · Virgínia 49,06
+· **São Paulo 78,26**.
+
+### 2.1 Custo-alvo
+
+| Item | US$/mês |
+|---|---:|
+| CRM: EC2 `t4g.medium` (4 GB, ARM) em Mumbai | 16,40 |
+| Disco gp3 60 GB (cabe a carga da Receita: zip de 2,2 GB + 7 GB descompactado) | 5,50 |
+| IPv4 público | 3,65 |
+| Backup: snapshot diário do disco (incremental) + dump do banco no S3 | ~3 |
+| Licitações + bobcomerce: Lightsail 2 GB, sem bastion (medido: usam ~1 GB) | 12 |
+| ~~Gateway do Power BI~~ (removido em 10/12: o BI_RADES não é mais usado) | 0 |
+| S3 (19 GB, fica em SP), Route 53, KMS | ~2 |
+| Bedrock (assistente de IA do CRM, **fica**), pelo uso | ~10 |
+| Imposto (~13%) | ~7 |
+| **Total** | **~US$ 60 (~R$ 330)** |
+
+Alavancas extras, cada uma com o seu custo:
+
+| Alavanca | Economia/mês | Custo da decisão |
+|---|---:|---|
+| Instância **Spot** com interrupção "stop" | ~US$ 10 | A AWS pode desligar o servidor a qualquer momento; o CRM cai até voltar sozinho |
+| `t4g.small` (2 GB) para o CRM | ~US$ 8 | Banco de 3,4 GB numa máquina de 2 GB: telas e imports muito lentos, risco de faltar memória nos imports e no Excel |
+
+**Sem Savings Plan, por decisão** (10/12): a economia não pode depender de compromisso.
+A IA fica. Contra ~R$ 3.350 hoje.
+
+### 2.2 Por que EC2 e não Lightsail para o CRM
+
+Em Mumbai os preços empatam (4 GB: Lightsail US$ 24 contra EC2 ~US$ 24 com disco e IP).
+O EC2 ganha porque:
+- aceita Spot, se um dia for decidido;
+- a conta está bloqueada para planos grandes no Lightsail (o de 8 GB foi recusado em 08/12);
+- usa IAM role para o S3, sem chave no `.env`;
+- é ARM como os servidores de hoje, então `infra/provisionar-servidor.sh` serve quase como está.
+
+O Lightsail fica para o **Licitações**: no tamanho pequeno ele é mais barato (2 GB:
+US$ 12 contra ~US$ 15,50).
+
+### 2.3 Por que 4 GB e não 8 GB
+
+O banco tem 3,4 GB, mas o Painel lê de caches e rollups, não do faturamento cru. Com o
+`innodb_buffer_pool_size` em ~1,5 GB, 4 workers de FPM e 4 GB de swap, o sistema roda. As
+telas pesadas e os imports vão ficar lentos, e isso foi aceito. Se ficar inviável, sobe
+para `t4g.large` (8 GB, +US$ 16) trocando o tipo e reiniciando, **sem migrar de novo**.
+
+## 3. O que se perde (aceito pela diretoria)
+
+1. **Redundância:** se a máquina cair, o CRM fica fora até alguém religar ou restaurar o
+   backup. Hoje existe failover automático do banco e dois nós.
+2. **Latência:** SP ↔ Mumbai são ~300-330 ms de ida e volta. Cada clique fica ~0,3 s mais
+   lento, e a primeira carga da página ~1-2 s mais lenta. **A Regra de ouro nº 9 do
+   CLAUDE.md deixa de valer e precisa ser reescrita** quando isto for executado.
+3. **Backup é nosso:** sem RDS, não há PITR. O histórico de faturamento 2018-2025 existe
+   **só no banco de produção** (e nos CSVs da máquina do Tony). A Fase 2 entrega backup
+   testado ANTES da virada, e isso não é opcional.
+4. **Manutenção do MySQL é nossa:** atualizações de segurança, disco cheio, etc.
+
+## 4. Pré-requisitos (bloqueiam a execução)
+
+- [ ] **IAM consertada pela AWS.** Desde a reativação da conta (10/12), as instâncias
+      recebem `AssumeRoleUnauthorizedAccess` do instance profile `crm-v2-app`. O servidor
+      novo usaria o mesmo mecanismo. Caso aberto no AWS Support? Plano B: chave de acesso
+      de um usuário IAM restrito ao bucket, no `.env`.
+- [x] ~~Gateway do Power BI~~: o BI_RADES não é mais usado. Gateway, agendas, SG e a
+      regra 3306 no SG do banco **removidos em 10/12** (✅). O schema `bi` e o usuário
+      `bi_leitura` continuam no RDS, inofensivos, e **não vão para Mumbai**.
+- [x] Licitações medido em 10/12 (via SSM, sem bastion): ~1 GB usado de 3,8 GB, 21 GB de
+      disco. Roda em Docker: `licitacoes-prod-{app,worker,db,caddy}` e **`bobcomerce-app`**.
+- [x] IA fica. Savings Plan não. Spot: em aberto.
+
+## 5. Fases
+
+Cada passo tem: o que muda · como verificar · como desfazer.
+
+### Fase 1: cortes imediatos em SP (opcional, ~US$ 200/mês a menos)
+
+Só vale a pena se a migração demorar mais de 2-3 semanas. Os dois passos são reversíveis.
+
+**1a. RDS Multi-AZ → Single-AZ (−US$ 100/mês)**
+- Muda: `aws rds modify-db-instance --db-instance-identifier crm-v2-prod --no-multi-az --apply-immediately`.
+  O banco segue no ar, com uma pausa curta de I/O.
+- Verifica: `MultiAZ=False`, status `available`, site respondendo.
+- Desfaz: o mesmo comando com `--multi-az`.
+
+**1b. Desligar o app-1 (−US$ 94/mês).** O Reverb mora no app-1, então ele vai primeiro:
+1. No app-2: subir `crm-reverb` no supervisor e trocar `REVERB_HOST` para `127.0.0.1`
+   (`config:cache`, reload do FPM, `queue:restart`).
+2. Registrar o app-2 no target group `crm-v2-tg-reverb` e esperar ficar healthy.
+3. Tirar o app-1 dos dois target groups, `crm-v2-tg-reverb` e `crm-v2-tg-web`, e
+   esperar o draining.
+4. **Parar** (não terminar) o app-1.
+- ⚠️ Os passos 1 e 2 têm que ficar juntos e curtos. Entre eles o sino fica parcial: os
+  navegadores estão num Reverb e as notificações vão para o outro.
+- ⚠️ `infra/configurar-daemons.sh` amarra Reverb a `app-1` e fila a `app-2`. Com um nó
+  só, criar um papel `unico` (Reverb + fila + scheduler) em vez de editar à mão. Senão o
+  próximo `configurar-daemons.sh app-2` apaga o Reverb.
+- Verifica: login, Painel, sino em tempo real (gerar uma notificação), fila consumindo.
+- Desfaz: ligar o app-1, registrar de volta nos TGs, voltar o `REVERB_HOST`.
+- ✅ Tentado em 10/12 e **revertido** no meio (faltava plano). O app-2 voltou ao estado
+  original e o backup do `.env` ficou em `/var/www/crm/.env.bak-20261210`.
+
+### Fase 2: preparação (sem mexer na conta)
+
+1. **`infra/provisionar-servidor.sh` com modo servidor único:** instala MySQL 8.4 e Redis
+   locais e ajusta tudo para 4 GB:
+   - `innodb_buffer_pool_size` ~1,5 G;
+   - `pm.max_children` 4;
+   - swap de 4 GB;
+   - Redis com `maxmemory` 128 MB, `volatile-lru` (nunca `allkeys-lru`) e AOF ligado,
+     porque agora a fila mora nele e não pode sumir num restart.
+2. **HTTPS com Let's Encrypt** (certbot + nginx), já que sem ALB não há certificado do ACM.
+   O Reverb passa a ser servido pelo nginx (proxy de WebSocket em `/app`), na mesma porta 443.
+3. **`configurar-daemons.sh unico`:** Reverb + fila + fila `ia` + scheduler numa máquina.
+4. **Backup:**
+   - Política do Data Lifecycle Manager: snapshot diário do disco, guardar 7.
+   - Cron de hora em hora: `mysqldump --single-transaction` comprimido para o S3, com
+     regra de expiração de 14 dias no prefixo.
+5. **Teste de restauração:** subir uma máquina descartável a partir do dump do S3 e
+   conferir as contagens (`clientes`, `faturamentos`, `pedidos`). Sem isso não há virada.
+6. **Monitoramento mínimo:** os 3 alarmes customizados (fila, aquecimento, jobs falhados)
+   continuam valendo. Trocar os nativos de ALB/RDS por um alarme de status check da
+   instância e de disco > 80%.
+
+### Fase 3: servidor novo em Mumbai (produção intocada)
+
+1. Criar VPC/SG em `ap-south-1`: 22 só do IP da Autopel; 80/443 aberto; 3306 fechado.
+2. EC2 `t4g.medium` Ubuntu 24.04 ARM, disco 60 GB gp3, IP público, IAM role com S3/Bedrock/CloudWatch.
+3. Provisionar, fazer deploy e restaurar uma CÓPIA do banco (dump do RDS).
+4. Testar por IP/host temporário: login, Painel, Carteira, Excel, upload de foto, cotação
+   (o venv do motor Python), um `totvs:atualizar` manual.
+5. Medir as telas pesadas e o import completo em 4 GB. Se inviável, `t4g.large`.
+
+### Fase 4: virada (janela de 1-2 h, fim de tarde ou sábado)
+
+1. Avisar os usuários. `php artisan down` nos nós de SP.
+2. Parar scheduler e workers em SP (nada pode escrever no banco depois do dump).
+3. `mysqldump` do RDS → S3 → importar em Mumbai. Medir o tempo na Fase 3, para a janela
+   não ser chute.
+4. `.env` final, `config:cache`, `cache:aquecer`.
+5. Route 53: `crm.autopel.online` sai do alias do ALB para um registro A com o IP novo,
+   TTL 60.
+6. Conferir:
+   - webhook do site (`/webhooks/wordpress-leads`): a URL não muda;
+   - webhook do SIC;
+   - e-mail (SMTP);
+   - `POWERBI_*` e o `api_url` de quem chama a API.
+7. **Volta segura:** SP fica **desligado, não apagado**, por 1-2 semanas. Para voltar,
+   basta religar e repor o alias do ALB. Só que os dados escritos em Mumbai nesse meio
+   tempo se perdem, então a decisão de voltar precisa sair nas primeiras horas.
+
+### Fase 5: limpeza (depois de 1-2 semanas estáveis)
+
+1. Snapshot final do RDS (guardar), depois apagar: RDS, ElastiCache, ALB, target groups,
+   EC2 app-1/app-2, discos e EIPs.
+2. Apagar o segredo do RDS no Secrets Manager (aquele da rotação de 7 dias que já derrubou
+   produção).
+3. Alarmes do CloudWatch de SP que não fazem mais sentido.
+4. Licitações + bobcomerce: migrar para Lightsail 2 GB, sem o bastion (o Lightsail tem SSH
+   pelo navegador). ⚠️ As imagens vêm do ECR em us-east-1, e o Lightsail não tem IAM role:
+   o `docker pull` precisa de credencial de um usuário IAM só com leitura no ECR. Atualizar `licitacoes.autopel.online` e `bob.autopel.online`. Hoje ele está
+   numa stack CloudFormation/CDK (`LicitacoesStack`): sair dela de forma explícita, sem
+   deixar a stack apagar recursos sozinha.
+5. Atualizar o CLAUDE.md (Regra nº 9, seção de hospedagem) e o `docs/deploy-aws.md`.
+
+## 6. Em aberto
+
+- O S3 fica em SP (19 GB, ~US$ 0,80/mês). Mover para Mumbai economiza centavos, e o
+  download pelo navegador continua indo direto de SP para o usuário.
+- Sair da AWS (Hetzner, Oracle) faria o mesmo por R$ 50-150/mês. É troca de fornecedor e
+  de forma de pagamento, então fica com a diretoria.
