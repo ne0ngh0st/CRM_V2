@@ -3443,13 +3443,11 @@ em `vendedor_perfis` (`cod_super` e `cod_gerente`), só não era usada pelos fil
 - 🟡 **A faixa azul do Power BI no Painel aponta para o `BI_RADES`, que não é mais usado**
   (gateway e RDS apagados em 2026-12-10; o Tony disse que não precisa mais). Decidir se a
   faixa sai.
-- 🟡 **Assistente de IA pronto e desligado.** Para o beta, nesta ordem:
-  1. `ANTHROPIC_API_KEY` (conta da empresa);
-  2. rodar `ia:avaliar` nos dois modelos e escolher `IA_MODELO`;
-  3. Tony revisar `resources/ia/manual.md`;
-  4. `infra/configurar-daemons.sh` no app-2 (worker da fila `ia`);
-  5. `.env` dos dois nós (`IA_*`), `config:cache`, reload do FPM, `queue:restart`;
-  6. liberar só o e-mail do Tony, testar, depois os beta testers.
+- 🟡 **Assistente de IA LIBERADO PARA TODOS em 2026-12-10** (`IA_HABILITADO=true`,
+  `IA_USUARIOS_LIBERADOS=*` no `.env` do servidor único; Bedrock, Sonnet 4.6). Em aberto:
+  ⚠️ o teto `IA_TETO_MENSAL_USD=20` cobre ~300 perguntas/mês para a empresa inteira
+  (média medida US$ 0,065/pergunta) — quando estourar, o assistente para para todos até
+  o mês seguinte; decidir o teto. `resources/ia/manual.md` ainda marcado RASCUNHO.
 - 🟡 **Cotação no ar desde 2026-10-22** (venv nos dois nós, RV de 22/10 carregado, 44
   decisões do .exe importadas; motor leva ~3,8 s no app-2 para 589 itens). Falta importar
   as decisões que cada .exe guardou localmente depois que a API da KingHost caiu
