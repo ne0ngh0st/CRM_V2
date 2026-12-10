@@ -137,7 +137,7 @@ histórico.
 | `IA_MODELO` | `us.anthropic.claude-sonnet-4-6` | Sonnet 4.6. O 5.5 não invoca nesta conta |
 | `IA_REGIAO` | `us-east-1` | região do Bedrock |
 | `ANTHROPIC_API_KEY` | — | só no provedor `anthropic`; sem chave em `local`, responde um roteiro de demonstração |
-| `IA_USUARIOS_LIBERADOS` | — | beta testers (e-mails, vírgula) |
+| `IA_USUARIOS_LIBERADOS` | — | beta testers (e-mails, vírgula); `*` libera para todos (em produção desde 2026-12-10) |
 | `IA_CHAMADOS_PARA` | e-mail do Tony | quem recebe chamado |
 | `IA_LIMITE_DIARIO` | 40 | perguntas por usuário por dia (admin não tem limite) |
 | `IA_TETO_MENSAL_USD` | 20 | acima disso para para todos; somado com cache de 5 min |

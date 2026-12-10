@@ -30,8 +30,15 @@ final class AcessoIa
             return true;
         }
 
-        return config('ia.habilitado')
-            && in_array(mb_strtolower((string) $user->email), config('ia.usuarios_liberados', []), true);
+        if (! config('ia.habilitado')) {
+            return false;
+        }
+
+        $liberados = config('ia.usuarios_liberados', []);
+
+        // `*` na lista (IA_USUARIOS_LIBERADOS=*) libera para todos.
+        return in_array('*', $liberados, true)
+            || in_array(mb_strtolower((string) $user->email), $liberados, true);
     }
 
     /** Perguntas feitas hoje por este usuário. */

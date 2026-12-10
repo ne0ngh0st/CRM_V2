@@ -26,6 +26,17 @@ class ConversaIaTest extends IaTestCase
         $this->perguntar($this->usuario('vendedor', '000020', liberado: false), 'oi')->assertForbidden();
     }
 
+    public function test_curinga_libera_para_todos_mas_nao_com_o_assistente_desligado(): void
+    {
+        config(['ia.usuarios_liberados' => ['*']]);
+        $this->roteiro([R::texto('oi')]);
+
+        $this->perguntar($this->usuario('vendedor', '000020', liberado: false), 'oi')->assertOk();
+
+        config(['ia.habilitado' => false]);
+        $this->perguntar($this->usuario('vendedor', '000030', liberado: false), 'oi')->assertForbidden();
+    }
+
     public function test_desligado_so_admin_usa(): void
     {
         config(['ia.habilitado' => false]);
