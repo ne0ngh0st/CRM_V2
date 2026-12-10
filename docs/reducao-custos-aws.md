@@ -211,6 +211,24 @@ Itens originais da fase:
    continuam valendo. Trocar os nativos de ALB/RDS por um alarme de status check da
    instância e de disco > 80%.
 
+## ✅ SP APAGADO em 2026-12-10 (tarde)
+
+Apagados em `sa-east-1`: app-1, app-2 e discos; RDS `crm-v2-prod` (Multi-AZ); ElastiCache
+`crm-v2-redis`; ALB `crm-v2-alb` e os 2 target groups; os 4 EIPs; os SGs `crm-v2-app`,
+`crm-v2-alb`, `crm-v2-db`, `crm-v2-redis`; os subnet groups; o snapshot
+`pre-upgrade-84-20261104`; os 10 alarmes de infraestrutura.
+
+**Sobrou de propósito:** o snapshot final `crm-v2-prod-final-20261210` (20 GB, ~US$ 2/mês),
+o bucket S3 (o servidor novo usa), o tópico SNS e os 3 alarmes `CRM-V2`. A "volta para SP"
+descrita abaixo **não existe mais**: recuperação = restaurar o snapshot final ou um dump
+de `backups/mysql/` no servidor único (`infra/restaurar-banco.sh`).
+
+Achado no caminho: `metricas:publicar` (e o cliente do Bedrock) não liam a chave do `.env`
+e falhavam em silêncio — corrigido com `App\Support\Aws\Credenciais`. O alarme
+`crm-v2-jobs-falhando` está vermelho com razão: 34 jobs falhados antigos, ~30 deles
+e-mails de solicitação de cadastro recusados pelo SMTP desde set/2026 (o Tony decidiu
+NÃO reenviar).
+
 ## ✅ VIRADA FEITA em 2026-12-10 (~12h BRT)
 
 `crm.autopel.online` roda no servidor único de Mumbai desde 10/12/2026.
