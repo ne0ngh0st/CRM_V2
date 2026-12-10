@@ -7,13 +7,68 @@
 > **Este documento é para ser seguido de cima para baixo, num dia dedicado.** A ordem
 > importa: cada seção assume que a anterior foi concluída.
 >
-> ⚠️ **O deploy já foi feito** (2026-08-28) e o sistema está no ar. Antes de seguir
-> qualquer passo daqui, leia a **§0.0 (Estado atual)** logo abaixo: boa parte das seções
-> descreve o que já está pronto, e executá-las de novo às cegas refaria trabalho.
+> 🚨 **DESDE 2026-12-10 A ARQUITETURA DESTE DOCUMENTO NÃO EXISTE MAIS.** Para cortar custo
+> (decisão da diretoria), o CRM saiu de São Paulo (ALB + 2 EC2 + RDS Multi-AZ +
+> ElastiCache) para **um servidor único em Mumbai**, e SP foi apagado. O estado e a
+> operação de hoje estão na **§0 logo abaixo**; o porquê, os números e o histórico da
+> migração em `docs/reducao-custos-aws.md`. Da §0.0 em diante é **histórico** do desenho
+> de agosto — útil para entender decisões, perigoso para executar.
 
 ---
 
-## 0.0 Estado atual — atualizado em 2026-08-28
+## 0. Servidor único em Mumbai — estado atual (desde 2026-12-10)
+
+| | |
+|---|---|
+| Endereço | `https://crm.autopel.online` (DNS A, TTL 60, zona `Z01098153VPQ0G1VCPV09`) |
+| Máquina | EC2 `i-0e6768fb71e0a8046`, `t4g.medium` (2 vCPU, 4 GB, ARM), `ap-south-1a` |
+| IP fixo | `13.126.194.240` (EIP) |
+| Disco | 60 GB gp3 criptografado, `DeleteOnTermination=false` |
+| SG | `sg-055f377b90761ceba` (`crm-v2-unico`): 22 só do IP da Autopel (177.118.0.135), 80/443 abertos |
+| SSH | `ssh -i ~/.ssh/crm-v2 ubuntu@13.126.194.240` (mesma chave de SP) |
+| Dentro | nginx (TLS) + PHP-FPM 8.3 (4 filhos) + **MySQL 8.4 em Docker** (`crm-mysql`, 127.0.0.1:3306, dados em `/var/lib/crm-mysql`) + Redis (AOF) + Reverb + fila + IA + scheduler |
+| Senhas do MySQL | `/root/crm-mysql.env` (root e `palma`) |
+| Credencial AWS | **chave** do usuário IAM `crm-v2-app-chave` no `.env` (mesmas permissões da role `crm-v2-app`, que quebrou após a suspensão da conta). Quando a role voltar: instance profile, apagar as 2 linhas, desativar a chave |
+| S3 | o mesmo bucket de antes, **em SP** (`AWS_DEFAULT_REGION=sa-east-1`) |
+| Certificado | Let's Encrypt (`certbot --cert-name crm`), renovação automática pelo `certbot.timer` |
+| Backup | `/etc/cron.d/crm-backup`, minuto 40: dump → `s3://…/backups/mysql/horario/` (2 dias) e cópia diária às 03h em `diario/` (14 dias). ~190 MB, ~75 s. Último sucesso em `/var/backups/crm/ultimo-ok` |
+| Snapshot de SP | `crm-v2-prod-final-20261210` (RDS, `sa-east-1`) — o banco como estava na virada |
+| Alarmes | 3 da aplicação (namespace `CRM-V2`: fila, aquecimento, jobs falhados), tópico `crm-v2-alertas` |
+
+**Operação do dia a dia** (tudo no servidor, como `ubuntu`):
+
+```bash
+cd /var/www/crm && bash infra/deploy.sh            # deploy (puxa o main do GitHub)
+bash infra/deploy.sh --migrar                       # com migrations
+sudo supervisorctl status                           # crm-reverb, crm-worker, crm-worker-ia
+tail -f storage/logs/laravel.log /var/log/crm-scheduler.log /var/log/crm-backup.log
+sudo bash infra/backup-banco.sh                     # backup na hora (tem trava)
+sudo bash infra/restaurar-banco.sh                  # último backup → palma_v2_restauro (conferência)
+sudo bash -c '. /root/crm-mysql.env; docker exec -it -e MYSQL_PWD=$MYSQL_ROOT_PASSWORD crm-mysql mysql -uroot palma_v2'
+```
+
+Reconstruir do zero (máquina perdida): `provisionar-servidor.sh unico` → `.env` →
+`restaurar-banco.sh --banco=palma_v2` (banco vazio) a partir do último backup →
+`deploy.sh --migrar` → `configurar-daemons.sh unico` → `emitir-certificado.sh sem-email
+crm.autopel.online`. Passo a passo e tempos medidos em `docs/reducao-custos-aws.md`.
+
+⚠️ **Armadilhas novas, todas vividas na virada:**
+- **Todo cliente da AWS no app passa por `App\Support\Aws\Credenciais`.** O S3 lia a chave
+  do `.env`; CloudWatch e Bedrock contavam com a role e falhavam calados (DONE + WARNING).
+- **Scripts de shell que usam a AWS CLI exportam a chave do `.env` eles mesmos** (ver
+  `backup-banco.sh`). A CLI não lê o `.env` do Laravel.
+- **`.env` editado a partir do Windows pode levar `\r` no fim da linha.** O PHP ignora; a
+  AWS CLI não (`SignatureDoesNotMatch`). `sed -i 's/\r$//' .env`.
+- **`trustProxies('*')` só é seguro porque o nginx sobrescreve os `X-Forwarded-*`.** A
+  instância é pública agora; ver o comentário em `bootstrap/app.php`.
+- **Latência de quem está no Brasil: ~1,2-1,7 s por página** (a distância até a Índia),
+  aceita pela diretoria. O servidor em si monta as páginas em 84-624 ms.
+- **Sessões, fila e cache moram no Redis local, com AOF.** Perder o disco perde a fila;
+  o banco vem do backup.
+
+---
+
+## 0.0 (HISTÓRICO) Estado de 2026-08-28 a 2026-12-10 — apagado
 
 **A aplicação está no ar em https://crm.autopel.online**, provisionada por SSH.
 

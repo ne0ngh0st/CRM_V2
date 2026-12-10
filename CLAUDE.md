@@ -13,7 +13,7 @@ Refatoração completa do **PALMA** (CRM legado em PHP procedural, MySQL, ~200 u
 - 🪦 **`gestao-comercial.autopel.com` foi DESATIVADO em 2026-10-22.** Os arquivos do app saíram da KingHost e o domínio redireciona (302) tudo para `https://crm.autopel.online/` (pacote e roteiro em `CRM-AUTOPEL-COMERCIAL\tools\desativacao-kinghost\`). **O servidor e o banco `autopel01` da KingHost continuam no ar**: o AUTOPRINT (BI da Lele, ingestão Bling/Mercado Livre) grava e lê lá. O código do legado segue no repositório como referência.
   - ⚠️ A `/cotacao-api/` (memória de cotação do programa do COMPRAS) morava nesse domínio e saiu junto: hoje ela também cai no redirecionamento, e o programa guarda as decisões só no CSV local. Ela vai ser portada para o CRM-V2; no dia, trocar o `api_url` no `config.json` do programa.
 - **Escopo reduzido:** de ~78-92 páginas pra **~16 páginas core**, focado só em vendedores internos + representantes.
-- **Hospedagem: AWS, no ar desde 2026-08-28 em `https://crm.autopel.online`** (sa-east-1: ALB + 2× EC2 `m7g.large` + RDS MySQL 8 Multi-AZ + ElastiCache Redis + S3). Provisionada **por SSH**, com os scripts versionados em `infra/` — o Laravel Forge não foi descartado, só depende de cartão corporativo que ainda não saiu. Estado, endereços e armadilhas em `docs/deploy-aws.md`. Azure AD fora de escopo (só um hook `azure_id` nullable).
+- **Hospedagem: AWS, servidor único em Mumbai (`ap-south-1`) desde 2026-12-10**, em `https://crm.autopel.online`: uma EC2 `t4g.medium` (4 GB) com nginx + PHP-FPM + MySQL 8.4 (Docker) + Redis + Reverb + fila + scheduler, e o S3 que ficou em SP. Era sa-east-1 com ALB + 2× EC2 `m7g.large` + RDS Multi-AZ + ElastiCache (2026-08-28 a 2026-12-10), apagado no corte de custos da diretoria (~US$ 680 → ~US$ 100/mês). Provisionada **por SSH** com os scripts de `infra/` (modo `unico`). Estado, operação e armadilhas: `docs/deploy-aws.md` §0; o corte em si: `docs/reducao-custos-aws.md`. Azure AD fora de escopo (só um hook `azure_id` nullable).
 
 ## ⚠️ Duas regras de ouro (confirmadas explicitamente pelo Tony)
 
@@ -21,7 +21,24 @@ Refatoração completa do **PALMA** (CRM legado em PHP procedural, MySQL, ~200 u
 
 2. **CRM-V2 é SÓ comercial.** Não portar perfis/dados/features de **SAC** nem de **Licitação** (cada um tem seu próprio sistema), mesmo que apareçam nos dados reais do legado. Perfis do escopo: vendedor, representante, **venda interna**, supervisor, assistente, admin, diretor.
 
-## 🥇 Regra de ouro nº 9: latência é requisito, não polimento — **A MAIS IMPORTANTE DE TODAS**
+## Regra de ouro nº 9: latência é requisito, não polimento — ⚠️ REVISTA em 2026-12-10
+
+> 🔻 **Revisão de 2026-12-10, decisão da diretoria (Tony: "nesse momento não estou mais
+> pensando em 400 milissegundos de latência"; "se ficar uma bosta não tem problema"). CUSTO
+> passou a vir antes de latência.** O CRM foi para um servidor único na Índia, a região mais
+> barata da AWS, e quem está no Brasil leva **~1,2-1,7 s por página só de rede**. Por isso:
+> - **Fica suspenso** o orçamento de ponta a ponta (primeira pintura em 1 s, navegação em
+>   400 ms) e **não se gasta dinheiro em infra para ganhar latência** (região mais perto,
+>   máquina maior, réplica, ALB).
+> - **Continua valendo, e pesa MAIS do que antes,** o orçamento DO SERVIDOR (tempo de
+>   montar a resposta, medido no próprio servidor) e tudo de `docs/performance.md`: agora
+>   é uma máquina de 2 vCPU e 4 GB, sem folga para consulta cara. Agregação lenta,
+>   `type: ALL` e N+1 continuam sendo defeito, e a regra nº 6 (medir com volume real) segue
+>   inteira. Otimizar código é de graça; é o único ganho de latência que ainda se busca.
+> - O texto abaixo é o de 2026-08-26 e explica a origem da regra; leia com a revisão acima.
+> - Se a diretoria voltar a priorizar velocidade, o primeiro passo é medido e barato:
+>   servidor em São Paulo (~3x o preço da máquina em Mumbai), sem refazer nada.
+
 
 > A numeração das regras é **cronológica** (ordem em que foram confirmadas), não de prioridade. Esta é a nº 9 por ter nascido em 2026-08-26, mas **precede todas as outras em importância**. Quando qualquer regra colidir com esta, esta vence.
 
@@ -44,6 +61,13 @@ Não existe "essa página é lenta porque é pesada". Existe página que ainda n
 **Corolário — não confundir com comprar hardware.** Máquina maior compra latência estável e headroom de concorrência; não compra uma agregação de 2 s virar 200 ms. O que rende está catalogado, com custo e ganho medidos, em **`docs/performance.md`** — consultar antes de otimizar qualquer coisa, e antes de gastar dinheiro em infra.
 
 > ⚠️ **Este corolário dizia "o banco inteiro tem 337 MB e cabe em RAM em qualquer instância: overprovisionar o RDS não rende nada". Isso valeu até 2026-08-31 e deixou de valer.** Com a carga do histórico de faturamento (2018-2025), o banco foi para **1,66 GB** numa `db.t4g.small` de 2 GB. A frase sobrevive como princípio — hardware não conserta agregação cara —, mas não como diagnóstico: hoje existe um caso real neste projeto em que RAM é exatamente o recurso que falta. Ver "Carga do histórico de faturamento" mais abaixo, e **medir antes de decidir** (`FreeableMemory`, `SwapUsage`, `ReadIOPS`, `ReadLatency`), nunca repetir de cabeça nenhuma das duas versões desta linha.
+>
+> ⚠️ **E de novo em 2026-12-10, no servidor único:** o MySQL tem `innodb_buffer_pool_size` de
+> **1,5 GB** numa máquina de 4 GB, e o banco tem **3,4 GB** — ele NÃO cabe inteiro em
+> memória. As métricas do RDS (`FreeableMemory` etc.) não existem mais; o equivalente é o
+> hit rate do buffer pool (`SHOW ENGINE INNODB STATUS`, `Innodb_buffer_pool_reads` contra
+> `..._read_requests`) e o `free -h`/swap da máquina. Subir para `t4g.large` (8 GB, +US$ 16)
+> é trocar o tipo e reiniciar, sem migrar.
 
 ## 🔀 Regra de ouro nº 10: sessão paralela trabalha em worktree própria
 
@@ -3410,6 +3434,15 @@ em `vendedor_perfis` (`cod_super` e `cod_gerente`), só não era usada pelos fil
 - Testes: `VisaoDirecaoTest` (16).
 
 ## Pendências
+- 🟡 **Corte de custos da AWS — o que sobrou** (estado em `docs/reducao-custos-aws.md`):
+  (1) servidor do Licitações (Virgínia, roda também bobcomerce e o AUTOPRINT) de
+  `t4g.medium` para `t4g.small`, depois de 1-2 dias de observação, com swap antes;
+  (2) PDF para a diretoria com os números finais; (3) chamado da IAM na AWS — quando a role
+  `crm-v2-app` voltar, sai a chave do `.env`; (4) apagar o snapshot
+  `crm-v2-prod-final-20261210` depois de algumas semanas estáveis.
+- 🟡 **A faixa azul do Power BI no Painel aponta para o `BI_RADES`, que não é mais usado**
+  (gateway e RDS apagados em 2026-12-10; o Tony disse que não precisa mais). Decidir se a
+  faixa sai.
 - 🟡 **Assistente de IA pronto e desligado.** Para o beta, nesta ordem:
   1. `ANTHROPIC_API_KEY` (conta da empresa);
   2. rodar `ia:avaliar` nos dois modelos e escolher `IA_MODELO`;
@@ -3428,7 +3461,7 @@ em `vendedor_perfis` (`cod_super` e `cod_gerente`), só não era usada pelos fil
 - 🟡 **Tainara (`vendedor_perfis.cod_vendedor = '00006'`, 5 dígitos)** não casa com os
   pedidos dela, que o TOTVS emite como `000006`. Corrigir o perfil para `000006` (a meta
   dela também está em `00006`, zerada).
-- 🟢 **Power BI no RDS — migração CONCLUÍDA em 2026-09-17.** O relatório em uso é o
+- ⚠️ **(Histórico desde 2026-12-10: RDS, schema `bi` no RDS e gateway foram apagados no corte de custos; o BI_RADES não é mais usado.)** 🟢 **Power BI no RDS — migração CONCLUÍDA em 2026-09-17.** O relatório em uso é o
   **`BI_RADES RDS`** (`reportId=0d7a10a1-…`, fonte em `POWER BI\BI_RADES RDS.pbip`); o
   `BI_RADES CORRETO` (ODBC da KingHost) foi apagado do Serviço. As 12 tabelas leem
   `MySQL.Database(<rds>, "bi")` pelo gateway, com refresh agendado seg–sex às 10:30 e 13:30 (primeira rodada automática
