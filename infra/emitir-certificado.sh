@@ -13,7 +13,8 @@
 # rodar de novo com os dois nomes (o certbot expande o mesmo certificado).
 #
 # A renovação é automática (timer do pacote certbot) e recarrega o nginx sozinha.
-# O EMAIL é só para aviso de expiração da Let's Encrypt; use uma caixa do time.
+# O EMAIL é só para aviso de expiração da Let's Encrypt; use uma caixa do time, ou
+# `sem-email` (a renovação é automática; sem e-mail só não chega o aviso se ela falhar).
 
 set -euo pipefail
 
@@ -24,7 +25,8 @@ EMAIL="$1"; shift
 ARGS=()
 for d in "$@"; do ARGS+=(-d "$d"); done
 
-certbot --nginx "${ARGS[@]}" --non-interactive --agree-tos -m "$EMAIL" \
+if [ "$EMAIL" = "sem-email" ]; then CONTA=(--register-unsafely-without-email); else CONTA=(-m "$EMAIL"); fi
+certbot --nginx "${ARGS[@]}" --non-interactive --agree-tos "${CONTA[@]}" \
   --redirect --expand --cert-name crm
 
 nginx -t && systemctl reload nginx

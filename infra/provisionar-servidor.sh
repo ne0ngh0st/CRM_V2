@@ -151,11 +151,18 @@ CNF
       mysql:8.4 > /dev/null
   fi
   echo -n "    esperando o MySQL"
-  for _ in $(seq 1 60); do
-    docker exec crm-mysql mysqladmin ping -uroot -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null && break
+  # ⚠️ Pela porta TCP, não pelo socket. Na primeira subida a imagem oficial roda um MySQL
+  # TEMPORÁRIO (só socket, port 0) para criar os usuários e depois reinicia: o ping pelo
+  # socket respondia nesse temporário e o comando seguinte caía no reinício. Pego no
+  # primeiro provisionamento real, em 2026-12-10.
+  PRONTO=0
+  for _ in $(seq 1 90); do
+    if docker exec crm-mysql mysqladmin ping -h127.0.0.1 --protocol=tcp -uroot \
+         -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null; then PRONTO=1; break; fi
     echo -n "."; sleep 2
   done
   echo ""
+  [ "$PRONTO" = "1" ] || { echo "ERRO: o MySQL não respondeu em 3 min."; docker logs crm-mysql 2>&1 | tail -20; exit 1; }
   docker exec crm-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT VERSION();" 2>/dev/null
   # Config ignorada não dá erro: o MySQL sobe com o buffer pool padrão (128 MB) e o
   # sistema fica lento sem motivo aparente. Conferir que o crm.cnf valeu.
