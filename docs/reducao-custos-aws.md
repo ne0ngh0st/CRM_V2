@@ -211,6 +211,27 @@ Itens originais da fase:
    continuam valendo. Trocar os nativos de ALB/RDS por um alarme de status check da
    instância e de disco > 80%.
 
+## Licitações (Virgínia): enxugar no lugar, NÃO ir para o Lightsail — decidido em 10/12
+
+A máquina `i-0db144d9beadfad5c` roda TRÊS sistemas, todos pela IAM role da instância (que
+lá funciona): Licitações (S3, backup diário), bobcomerce (`bob.autopel.online`: Secrets
+Manager, Parameter Store, Bedrock — é dele o gasto de IA de nov/2026) e **AUTOPRINT**
+(ingestão Bling/ML do BI da Lele, `/etc/cron.d/autoprint-ingest`, alertas por SNS).
+Lightsail não tem role: seriam 4 chaves de acesso e 3 sistemas reconfigurados para
+ganhar ~US$ 9/mês. Decisão: enxugar no lugar, um passo por vez, conferindo entre eles.
+
+| # | Passo | Status |
+|---|---|---|
+| 1 | Apagar o bastion `licitacoes-bastion` (t3.nano, SSH aberto ao mundo, sem acesso ao app) | ✅ 10/12 (−US$ 8) |
+| 2 | Observar Licitações, bob e AUTOPRINT 1-2 dias | ⏳ |
+| 3 | Swap de 2 GB no servidor | |
+| 4 | t4g.medium → t4g.small, fora do expediente e longe das 03:30 UTC (rodada do AUTOPRINT) | (−US$ 12) |
+| 5 | Observar memória 2-3 dias; voltar para medium se apertar | |
+| 6 | PDF para a diretoria com os números finais | |
+
+⚠️ A instância é do CDK (`LicitacoesStack`, repositório do Licitações): um `cdk deploy`
+volta o tipo para t4g.medium. O bastion era manual, fora do CDK.
+
 ## ✅ SP APAGADO em 2026-12-10 (tarde)
 
 Apagados em `sa-east-1`: app-1, app-2 e discos; RDS `crm-v2-prod` (Multi-AZ); ElastiCache
