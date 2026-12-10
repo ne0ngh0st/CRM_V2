@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Jobs\AquecerCacheDashboardJob;
 use App\Services\Receita\SituacaoCadastral;
+use App\Support\Aws\Credenciais;
 use Aws\CloudWatch\CloudWatchClient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -103,11 +104,11 @@ class PublicarMetricas extends Command
     /** @param array<string, int|float> $metricas */
     private function enviar(array $metricas): void
     {
-        // Credencial vem da IAM role da instância (metadata service) — sem chave no .env.
+        // Chave do .env se houver, senão a IAM role da instância (App\Support\Aws\Credenciais).
         $cw = new CloudWatchClient([
             'version' => 'latest',
             'region' => config('filesystems.disks.s3.region', 'sa-east-1'),
-        ]);
+        ] + Credenciais::config());
 
         $dados = [];
         foreach ($metricas as $nome => $valor) {

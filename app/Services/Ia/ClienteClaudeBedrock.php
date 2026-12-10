@@ -2,6 +2,7 @@
 
 namespace App\Services\Ia;
 
+use App\Support\Aws\Credenciais;
 use Aws\BedrockRuntime\BedrockRuntimeClient;
 
 /**
@@ -22,7 +23,7 @@ final class ClienteClaudeBedrock implements ClienteClaude
             'region' => (string) config('ia.regiao'),
             'version' => 'latest',
             'http' => ['timeout' => 120, 'connect_timeout' => 10],
-        ]);
+        ] + Credenciais::config());
 
         $resultado = $cliente->converseStream($this->parametros($requisicao));
 
