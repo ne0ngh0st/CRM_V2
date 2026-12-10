@@ -66,15 +66,35 @@ class Disco
      * Se um dia pesar, a saída é CloudFront com Origin Access Control na frente do
      * bucket, servindo URL estável e cacheável sem abrir o bucket.
      */
-    public static function urlUpload(string $caminho): string
+    public static function urlUpload(string $caminho): ?string
     {
         $disco = self::nomeUploads();
 
-        if (config("filesystems.disks.{$disco}.driver") === 's3') {
-            return self::uploads()->temporaryUrl($caminho, now()->addHour());
+        if (config("filesystems.disks.{$disco}.driver") !== 's3') {
+            return self::uploads()->url($caminho);
         }
 
-        return self::uploads()->url($caminho);
+        /*
+         * ⚠️ Falha de credencial vira imagem ausente, NUNCA exceção.
+         *
+         * Esta URL é montada no layout e no Painel (foto de perfil, especialistas de
+         * segmento), em toda página. Em 2026-12-10, depois da reativação da conta, o
+         * instance profile ficou devolvendo AssumeRoleUnauthorizedAccess e o
+         * temporaryUrl() lançava — o /dashboard deu 500 para todo mundo por causa de um
+         * avatar. Foto quebrada é defeito cosmético; página fora do ar não é.
+         * Quem chama já trata null como "sem imagem".
+         */
+        try {
+            return self::uploads()->temporaryUrl($caminho, now()->addHour());
+        } catch (\Throwable $e) {
+            static $avisado = false;
+            if (! $avisado) {
+                $avisado = true;
+                report($e);
+            }
+
+            return null;
+        }
     }
 
     /**
