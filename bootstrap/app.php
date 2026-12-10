@@ -45,6 +45,11 @@ return Application::configure(basePath: dirname(__DIR__))
          * não são alcançáveis diretamente: o security group aceita a porta 80 apenas do
          * security group do ALB. Se um dia a instância ganhar acesso público direto,
          * trocar '*' pelos CIDRs das subnets do balanceador.
+         *
+         * ⚠️ Servidor único (sem ALB, docs/reducao-custos-aws.md): a instância É pública,
+         * e o '*' continua seguro só porque o nginx SOBRESCREVE os X-Forwarded-* com os
+         * valores reais da conexão (bloco do modo `unico` em infra/provisionar-servidor.sh).
+         * Quem tirar aquilo de lá precisa trocar este '*' no mesmo commit.
          */
         $middleware->trustProxies(
             at: '*',

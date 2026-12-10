@@ -137,7 +137,36 @@ Só vale a pena se a migração demorar mais de 2-3 semanas. Os dois passos são
 - ✅ Tentado em 10/12 e **revertido** no meio (faltava plano). O app-2 voltou ao estado
   original e o backup do `.env` ficou em `/var/www/crm/.env.bak-20261210`.
 
-### Fase 2: preparação (sem mexer na conta)
+### Fase 2: preparação (sem mexer na conta) — ✅ scripts prontos em 10/12 (branch `feat/servidor-unico`)
+
+O que existe, e como se usa no servidor novo (nesta ordem):
+
+```bash
+sudo bash infra/provisionar-servidor.sh unico   # MySQL 8.4 (Docker), Redis, swap, nginx, certbot, AWS CLI
+# criar /var/www/crm/.env (DB_*/REDIS_HOST/REVERB_HOST=127.0.0.1; senha em /root/crm-mysql.env)
+bash infra/deploy.sh --migrar                    # como ubuntu
+sudo bash infra/configurar-daemons.sh unico      # Reverb + fila + IA + scheduler + cron do backup
+sudo bash infra/emitir-certificado.sh EMAIL crm-novo.autopel.online
+sudo bash infra/restaurar-banco.sh --arquivo /tmp/dump.sql.gz --banco=palma_v2   # banco vazio
+```
+
+- `infra/backup-banco.sh`: dump do `palma_v2` → zstd → `s3://<AWS_BUCKET>/backups/mysql/`,
+  de hora em hora (minuto 40), cópia diária às 03h. Confere se o dump terminou
+  ("Dump completed") antes de subir. Grava `/var/backups/crm/ultimo-ok`.
+- `infra/restaurar-banco.sh`: por padrão restaura no banco NOVO `palma_v2_restauro` e imprime
+  as contagens. Recusa restaurar em banco com tabelas (Regra de ouro nº 7).
+- ⚠️ `bootstrap/app.php` confia em qualquer proxy. Sem ALB, quem torna isso seguro é o nginx
+  do modo `unico`, que sobrescreve os `X-Forwarded-*`. Os dois arquivos se referenciam.
+
+**Medido em 10/12:** dump completo do RDS de produção a partir do app-2 = **45 s, 345 MB**
+(gzip -1), com o `mysqldump` 8.0 do Ubuntu contra o RDS 8.4, sem aviso nenhum. A janela da
+virada passa a ser decidida pelo tempo de IMPORTAÇÃO no `t4g.medium`, a medir na Fase 3.
+
+**Ainda não testado** (Docker local desligado; vai na Fase 3, no servidor real):
+`nginx -t` do vhost com os blocos do modo `unico`, o container do MySQL com o `crm.cnf`, e
+o ciclo backup → restauração.
+
+Itens originais da fase:
 
 1. **`infra/provisionar-servidor.sh` com modo servidor único:** instala MySQL 8.4 e Redis
    locais e ajusta tudo para 4 GB:
@@ -150,9 +179,10 @@ Só vale a pena se a migração demorar mais de 2-3 semanas. Os dois passos são
    O Reverb passa a ser servido pelo nginx (proxy de WebSocket em `/app`), na mesma porta 443.
 3. **`configurar-daemons.sh unico`:** Reverb + fila + fila `ia` + scheduler numa máquina.
 4. **Backup:**
-   - Política do Data Lifecycle Manager: snapshot diário do disco, guardar 7.
-   - Cron de hora em hora: `mysqldump --single-transaction` comprimido para o S3, com
-     regra de expiração de 14 dias no prefixo.
+   - Política do Data Lifecycle Manager: snapshot diário do disco, guardar 7 (Fase 3).
+   - Cron de hora em hora: `mysqldump --single-transaction` comprimido para o S3. Regras de
+     ciclo de vida no bucket (Fase 3): `backups/mysql/horario/` 2 dias,
+     `backups/mysql/diario/` 14 dias. ~18 GB guardados, ~US$ 0,75/mês.
 5. **Teste de restauração:** subir uma máquina descartável a partir do dump do S3 e
    conferir as contagens (`clientes`, `faturamentos`, `pedidos`). Sem isso não há virada.
 6. **Monitoramento mínimo:** os 3 alarmes customizados (fila, aquecimento, jobs falhados)

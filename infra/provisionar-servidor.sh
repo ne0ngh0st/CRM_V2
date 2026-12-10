@@ -5,7 +5,17 @@
 # Substitui o Laravel Forge: faz o que ele faria — PHP, nginx, Composer, Node — mas
 # versionado no repositório, então é reproduzível e auditável. Rodar como root na máquina:
 #
-#   sudo bash provisionar-servidor.sh
+#   sudo bash provisionar-servidor.sh            # nó atrás do ALB (cluster de SP)
+#   sudo bash provisionar-servidor.sh unico      # servidor único: MySQL + Redis + TLS
+#
+# O modo `unico` existe desde 2026-12-10 (docs/reducao-custos-aws.md): uma máquina de
+# 4 GB com tudo dentro, sem RDS, ElastiCache nem ALB. Diferenças, todas neste script:
+#   - MySQL 8.4 em container Docker (mesma versão do RDS; o Ubuntu só traz 8.0),
+#     escutando só em 127.0.0.1, dados em /var/lib/crm-mysql;
+#   - Redis nativo com AOF (a fila passa a morar só nele);
+#   - swap de 4 GB e pool do FPM menor;
+#   - nginx termina o TLS (certbot) e faz proxy do WebSocket do Reverb;
+#   - AWS CLI para o backup do banco no S3 (infra/backup-banco.sh).
 #
 # Inclui os clientes `mysql` e `redis-cli` de propósito: não são usados pela aplicação
 # (o PHP fala com os dois pelas suas próprias extensões), mas TODO o diagnóstico da
@@ -21,6 +31,13 @@ set -euo pipefail
 
 APP_DIR=/var/www/crm
 APP_USER=ubuntu
+MODO="${1:-cluster}"
+
+if [ "$MODO" != "cluster" ] && [ "$MODO" != "unico" ]; then
+  echo "ERRO: modo inválido '$MODO' — use 'unico' ou nada."
+  exit 1
+fi
+echo "==> Modo: $MODO"
 
 echo "==> Pacotes do sistema"
 export DEBIAN_FRONTEND=noninteractive
@@ -43,6 +60,97 @@ apt-get install -y -qq \
   git unzip curl supervisor \
   mysql-client redis-tools \
   python3 python3-venv
+
+if [ "$MODO" = "unico" ]; then
+  echo "==> Pacotes do servidor único"
+  apt-get install -y -qq docker.io redis-server certbot python3-certbot-nginx zstd
+  systemctl enable --now docker > /dev/null
+
+  # AWS CLI v2 (o pacote do apt é a v1, abandonada). Usado só pelo backup do banco.
+  if ! command -v aws > /dev/null; then
+    curl -sS "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o /tmp/awscli.zip
+    unzip -q -o /tmp/awscli.zip -d /tmp && /tmp/aws/install --update > /dev/null
+    rm -rf /tmp/awscli.zip /tmp/aws
+  fi
+  aws --version
+
+  echo "==> Swap de 4 GB"
+  # ⚠️ Numa máquina de 4 GB com MySQL + PHP + Redis, um import grande ou um Excel de 90 mil
+  # linhas passa da RAM. Sem swap o kernel mata o maior processo — quase sempre o MySQL.
+  # Com swap fica lento, mas termina. swappiness baixo: só usa quando precisa.
+  if [ ! -f /swapfile ]; then
+    fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile > /dev/null
+    echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+  swapon /swapfile 2>/dev/null || true
+  echo 'vm.swappiness=10' > /etc/sysctl.d/99-crm.conf && sysctl -q -p /etc/sysctl.d/99-crm.conf
+
+  echo "==> Redis"
+  # ⚠️ volatile-lru, NUNCA allkeys-lru: só descarta chave COM TTL, protegendo os jobs da
+  # fila (que não têm TTL). Mesma regra do dev e do ElastiCache — ver CLAUDE.md.
+  # ⚠️ appendonly yes: no ElastiCache a fila sobrevivia a reboot do nó do app; aqui ela
+  # mora na mesma máquina, e um restart sem AOF apagaria todo job pendente.
+  cat > /etc/redis/redis.conf.d-crm <<'REDIS'
+bind 127.0.0.1 -::1
+protected-mode yes
+maxmemory 128mb
+maxmemory-policy volatile-lru
+appendonly yes
+appendfsync everysec
+REDIS
+  grep -q 'redis.conf.d-crm' /etc/redis/redis.conf || echo 'include /etc/redis/redis.conf.d-crm' >> /etc/redis/redis.conf
+  systemctl enable redis-server > /dev/null && systemctl restart redis-server
+  redis-cli ping
+
+  echo "==> MySQL 8.4 (container)"
+  # Senhas geradas uma vez e guardadas só para o root. A do usuário `palma` vai para o
+  # DB_PASSWORD do .env (o script imprime no fim).
+  SEGREDOS=/root/crm-mysql.env
+  if [ ! -f "$SEGREDOS" ]; then
+    umask 077
+    printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_PALMA_PASSWORD=%s\n' \
+      "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$SEGREDOS"
+  fi
+  # shellcheck disable=SC1090
+  . "$SEGREDOS"
+
+  mkdir -p /etc/crm-mysql /var/lib/crm-mysql
+  # Dimensionado para 4 GB de RAM dividindo com PHP e Redis. performance_schema desligado
+  # economiza ~200 MB. Sem binlog: o backup é o dump de hora em hora no S3, e o binlog
+  # só comeria disco. Se um dia precisar de PITR, ligar aqui.
+  cat > /etc/crm-mysql/crm.cnf <<'CNF'
+[mysqld]
+innodb_buffer_pool_size = 1536M
+innodb_redo_log_capacity = 512M
+innodb_flush_log_at_trx_commit = 1
+max_connections = 60
+performance_schema = OFF
+skip-name-resolve
+skip-log-bin
+table_open_cache = 1000
+tmp_table_size = 64M
+max_heap_table_size = 64M
+CNF
+
+  if ! docker ps -a --format '{{.Names}}' | grep -qx crm-mysql; then
+    docker run -d --name crm-mysql --restart unless-stopped \
+      -p 127.0.0.1:3306:3306 \
+      -v /var/lib/crm-mysql:/var/lib/mysql \
+      -v /etc/crm-mysql:/etc/mysql/conf.d:ro \
+      -e MYSQL_ROOT_PASSWORD="$MYSQL_ROOT_PASSWORD" \
+      -e MYSQL_DATABASE=palma_v2 \
+      -e MYSQL_USER=palma \
+      -e MYSQL_PASSWORD="$MYSQL_PALMA_PASSWORD" \
+      mysql:8.4 > /dev/null
+  fi
+  echo -n "    esperando o MySQL"
+  for _ in $(seq 1 60); do
+    docker exec crm-mysql mysqladmin ping -uroot -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null && break
+    echo -n "."; sleep 2
+  done
+  echo ""
+  docker exec crm-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT VERSION();" 2>/dev/null
+fi
 
 # Motor da Cotação (motor/cotacao): venv próprio, fora do repositório, no mesmo caminho do
 # docker/dev/Dockerfile. Os pacotes (rapidfuzz, openpyxl) quem instala é o deploy.sh, a
@@ -111,6 +219,9 @@ sed -i 's/^memory_limit = 512M/memory_limit = 1024M/; s/^max_execution_time = 60
 echo "==> Pool do PHP-FPM"
 # pm=static evita o custo de fork a cada requisição. 12 workers × ~500MB de pico no pior
 # caso (export síncrono) contra 7GB de RAM — com folga para o SO e o worker de fila.
+# No servidor único (4 GB, MySQL junto) são 4: com ~4 mil requisições por dia, sobra.
+FPM_FILHOS=12
+[ "$MODO" = "unico" ] && FPM_FILHOS=4
 cat > /etc/php/8.3/fpm/pool.d/crm.conf <<CONF
 [crm]
 user = ${APP_USER}
@@ -121,7 +232,7 @@ listen.group = www-data
 listen.mode = 0660
 
 pm = static
-pm.max_children = 12
+pm.max_children = ${FPM_FILHOS}
 pm.max_requests = 500
 
 catch_workers_output = yes
@@ -213,6 +324,20 @@ server {
 }
 NGINX
 
+if [ "$MODO" = "unico" ]; then
+  # ⚠️ Sem ALB na frente, o nginx é a borda. Duas mudanças no vhost acima:
+  #
+  # 1) X-Forwarded-* SOBRESCRITOS com os valores reais. O bootstrap/app.php confia em
+  #    qualquer proxy (trustProxies at '*'); sem isto, um cliente mandaria
+  #    "X-Forwarded-For: 1.2.3.4" e o Laravel acreditaria — furando o rate limit do login
+  #    e envenenando o IP da auditoria de simulação.
+  # 2) WebSocket do Reverb em /app e /apps, que antes o ALB roteava para a porta 8080.
+  #    O navegador continua em wss://crm.autopel.online:443 (VITE_REVERB_* não mudam).
+  sed -i 's#        include fastcgi_params;#        include fastcgi_params;\n        fastcgi_param HTTP_X_FORWARDED_FOR $remote_addr;\n        fastcgi_param HTTP_X_FORWARDED_PROTO $scheme;\n        fastcgi_param HTTP_X_FORWARDED_HOST $host;\n        fastcgi_param HTTP_X_FORWARDED_PORT $server_port;#' /etc/nginx/sites-available/crm
+  sed -i 's#    location / {#    location ~ ^/apps?/ {\n        proxy_pass http://127.0.0.1:8080;\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection "upgrade";\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_read_timeout 120s;\n    }\n\n    location / {#' /etc/nginx/sites-available/crm
+  sed -i 's#    \# ⚠️ O TLS termina no ALB.*#    \# Servidor único: o TLS termina aqui (certbot, infra/emitir-certificado.sh).#' /etc/nginx/sites-available/crm
+fi
+
 ln -sf /etc/nginx/sites-available/crm /etc/nginx/sites-enabled/crm
 nginx -t
 
@@ -226,3 +351,11 @@ echo "=== PROVISIONAMENTO CONCLUÍDO ==="
 php -v | head -1
 nginx -v 2>&1
 echo "app dir: $APP_DIR (vazio — rode o deploy.sh)"
+if [ "$MODO" = "unico" ]; then
+  echo ""
+  echo "Servidor único — no .env:"
+  echo "  DB_HOST=127.0.0.1  DB_DATABASE=palma_v2  DB_USERNAME=palma"
+  echo "  DB_PASSWORD=(MYSQL_PALMA_PASSWORD em $SEGREDOS)"
+  echo "  REDIS_HOST=127.0.0.1  REVERB_HOST=127.0.0.1  REVERB_PORT=8080"
+  echo "Depois: deploy.sh → configurar-daemons.sh unico → emitir-certificado.sh"
+fi

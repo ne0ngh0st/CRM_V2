@@ -6,6 +6,10 @@
 #
 #   sudo bash configurar-daemons.sh app-1     # Reverb (WebSocket)
 #   sudo bash configurar-daemons.sh app-2     # fila + scheduler
+#   sudo bash configurar-daemons.sh unico     # servidor único: tudo na mesma máquina
+#
+# `unico` (2026-12-10, docs/reducao-custos-aws.md): Reverb ouvindo só em 127.0.0.1 (o
+# nginx faz o proxy do WebSocket) + fila + fila `ia` com 1 processo + scheduler.
 #
 # Os dois nós são idênticos em código; o que muda é qual processo roda em cada um.
 # Ver docs/deploy-aws.md §1 ("Distribuição de papéis entre os dois nós").
@@ -18,10 +22,26 @@ APP_DIR=/var/www/crm
 APP_USER=ubuntu
 PAPEL="${1:-}"
 
-if [ "$PAPEL" != "app-1" ] && [ "$PAPEL" != "app-2" ]; then
-  echo "ERRO: informe o papel — 'app-1' (Reverb) ou 'app-2' (fila + scheduler)."
+if [ "$PAPEL" != "app-1" ] && [ "$PAPEL" != "app-2" ] && [ "$PAPEL" != "unico" ]; then
+  echo "ERRO: informe o papel — 'app-1' (Reverb), 'app-2' (fila + scheduler) ou 'unico'."
   exit 1
 fi
+
+# Os papéis compõem: `unico` = Reverb do app-1 + fila e scheduler do app-2.
+TEM_REVERB=0; TEM_FILA=0
+[ "$PAPEL" = "app-1" ] && TEM_REVERB=1
+[ "$PAPEL" = "app-2" ] && TEM_FILA=1
+[ "$PAPEL" = "unico" ] && TEM_REVERB=1 && TEM_FILA=1
+
+# app-1: 0.0.0.0, para o health check do ALB alcançar a porta pela rede.
+# unico: 127.0.0.1 — quem fala com o Reverb é o nginx da própria máquina, e a porta 8080
+# não tem por que ficar exposta.
+REVERB_BIND=0.0.0.0
+[ "$PAPEL" = "unico" ] && REVERB_BIND=127.0.0.1
+
+# 3 respostas de IA simultâneas no cluster; 1 no servidor de 4 GB (cada worker é ~80 MB).
+WORKERS_IA=3
+[ "$PAPEL" = "unico" ] && WORKERS_IA=1
 
 [ -f "$APP_DIR/.env" ] || { echo "ERRO: $APP_DIR/.env não existe. Faça o deploy antes."; exit 1; }
 
@@ -29,7 +49,7 @@ fi
 # deixe o daemon antigo rodando junto com o novo.
 rm -f /etc/supervisor/conf.d/crm-*.conf
 
-if [ "$PAPEL" = "app-1" ]; then
+if [ "$TEM_REVERB" = "1" ]; then
   echo "==> Reverb (WebSocket) — só neste nó"
   # ⚠️ Um Reverb só, de propósito: o ALB roteia /app/* e /apps/* para o target group
   # dele. Dois nós publicando WebSocket exigiriam sticky sessions ou um backend de
@@ -38,7 +58,7 @@ if [ "$PAPEL" = "app-1" ]; then
   cat > /etc/supervisor/conf.d/crm-reverb.conf <<CONF
 [program:crm-reverb]
 process_name=%(program_name)s
-command=php ${APP_DIR}/artisan reverb:start --host=0.0.0.0 --port=8080
+command=php ${APP_DIR}/artisan reverb:start --host=${REVERB_BIND} --port=8080
 directory=${APP_DIR}
 autostart=true
 autorestart=true
@@ -48,6 +68,9 @@ stdout_logfile=/var/log/crm-reverb.log
 stopwaitsecs=10
 CONF
 
+fi
+
+if [ "$PAPEL" = "app-1" ]; then
   # Garante que o scheduler não fique ligado aqui se esta máquina já foi app-2 antes.
   # ⚠️ `|| true` em cada etapa: `crontab -l` sai com erro quando não há crontab, e `grep -v`
   # sai com erro quando o resultado é vazio. Com set -e + pipefail isso aborta o script.
@@ -56,7 +79,7 @@ CONF
     crontab -u ${APP_USER} -r 2>/dev/null || true
 fi
 
-if [ "$PAPEL" = "app-2" ]; then
+if [ "$TEM_FILA" = "1" ]; then
   echo "==> Worker da fila"
   # ⚠️ --timeout=700 tem que ser MAIOR que o $timeout do job mais longo
   # (GerarExportacaoCarteiraJob declara 600). Se for menor, o worker mata o processo sem
@@ -93,7 +116,7 @@ directory=${APP_DIR}
 autostart=true
 autorestart=true
 user=${APP_USER}
-numprocs=3
+numprocs=${WORKERS_IA}
 redirect_stderr=true
 stdout_logfile=/var/log/crm-worker-ia.log
 stopwaitsecs=190
@@ -113,8 +136,18 @@ CONF
   printf '%s\n%s\n' "$RESTO" "$CRON" | grep -v '^$' | crontab -u ${APP_USER} -
 fi
 
+if [ "$PAPEL" = "unico" ]; then
+  echo "==> Backup do banco (cron de hora em hora, como root)"
+  # Minuto 40: longe da hora cheia, quando roda o totvs:atualizar (import grande + dump
+  # ao mesmo tempo disputariam os 2 vCPU). Ver infra/backup-banco.sh.
+  cat > /etc/cron.d/crm-backup <<CRON
+40 * * * * root bash ${APP_DIR}/infra/backup-banco.sh >> /var/log/crm-backup.log 2>&1
+CRON
+  chmod 644 /etc/cron.d/crm-backup
+fi
+
 echo "==> Logs"
-for f in /var/log/crm-reverb.log /var/log/crm-worker.log /var/log/crm-worker-ia.log /var/log/crm-scheduler.log; do
+for f in /var/log/crm-reverb.log /var/log/crm-worker.log /var/log/crm-worker-ia.log /var/log/crm-scheduler.log /var/log/crm-backup.log; do
   touch "$f"; chown ${APP_USER}:${APP_USER} "$f"
 done
 
