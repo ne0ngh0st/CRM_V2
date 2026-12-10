@@ -211,6 +211,36 @@ Itens originais da fase:
    continuam valendo. Trocar os nativos de ALB/RDS por um alarme de status check da
    instância e de disco > 80%.
 
+## ✅ VIRADA FEITA em 2026-12-10 (~12h BRT)
+
+`crm.autopel.online` roda no servidor único de Mumbai desde 10/12/2026.
+
+| O quê | Valor |
+|---|---|
+| Instância | `i-0e6768fb71e0a8046`, `t4g.medium`, `ap-south-1a`, EIP `13.126.194.240` |
+| SG | `sg-055f377b90761ceba` (`crm-v2-unico`): 22 só de 177.118.0.135; 80/443 abertos |
+| DNS | `crm.autopel.online` A 13.126.194.240 (TTL 60); `crm-novo` A idem (provisório) |
+| Credencial AWS | usuário IAM `crm-v2-app-chave`, chave no `.env` (a role segue quebrada) |
+| Certificado | Let's Encrypt `crm` (crm + crm-novo), renovação automática, sem e-mail |
+| Backup | cron `/etc/cron.d/crm-backup` (minuto 40) → `s3://…/backups/mysql/`, lifecycle 2 d / 14 d |
+| Medido | cópia final: dump+transferência 226 s, importação 5 min; páginas logadas 84-624 ms no servidor |
+
+Conferido na virada: HTTPS, WebSocket (101), SMTP autenticando do IP novo, Portal
+respondendo, S3 e CloudWatch pela chave, scheduler rodando, zero erro no log.
+
+**SP desligado, NÃO apagado** (reserva): app-1/app-2 e `crm-v2-prod` em *stopped*;
+ALB, ElastiCache e EIPs do ALB seguem cobrando até a Fase 5. Notificações dos 10 alarmes
+de infraestrutura desligadas (`disable-alarm-actions`); os 3 da aplicação (namespace
+`CRM-V2`) continuam e agora leem o servidor novo.
+⚠️ **O RDS religa sozinho em 7 dias (17/12)** se não for apagado antes.
+
+**Volta para SP** (perde o que entrou em Mumbai depois da virada):
+1. `aws ec2 start-instances` app-1/app-2 e `aws rds start-db-instance crm-v2-prod` (~10 min).
+2. Nos dois nós: `php artisan up`; no app-2: `crontab ~/crontab.bak-virada`.
+3. Route 53: `crm.autopel.online` de volta para alias A →
+   `dualstack.crm-v2-alb-40682473.sa-east-1.elb.amazonaws.com` (zona `Z2P70J7HTTTPLU`).
+4. `aws cloudwatch enable-alarm-actions` nos 10 alarmes.
+
 ### Fase 3: servidor novo em Mumbai (produção intocada)
 
 **Decisões de 10/12:** sem Spot. Sem esperar a AWS consertar a IAM: a credencial vai por
