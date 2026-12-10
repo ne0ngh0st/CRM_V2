@@ -48,6 +48,10 @@ fi
 
 if [ -z "$ARQUIVO" ]; then
   BUCKET=$(ler_env AWS_BUCKET); REGIAO=$(ler_env AWS_DEFAULT_REGION)
+  # Chave do .env se houver (ver backup-banco.sh).
+  if [ -n "$(ler_env AWS_ACCESS_KEY_ID)" ]; then
+    export AWS_ACCESS_KEY_ID="$(ler_env AWS_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$(ler_env AWS_SECRET_ACCESS_KEY)"
+  fi
   if [ -z "$CHAVE" ]; then
     CHAVE=$(aws s3 ls --region "$REGIAO" "s3://$BUCKET/backups/mysql/horario/" \
       | sort | tail -1 | awk '{print "backups/mysql/horario/"$4}')

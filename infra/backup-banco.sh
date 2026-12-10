@@ -36,6 +36,15 @@ ler_env() { grep -E "^$1=" "$APP_DIR/.env" | tail -1 | cut -d= -f2- | tr -d '"';
 BUCKET=$(ler_env AWS_BUCKET)
 REGIAO=$(ler_env AWS_DEFAULT_REGION)
 [ -n "$BUCKET" ] || { echo "ERRO: AWS_BUCKET vazio no .env."; exit 1; }
+# Credencial: a chave do .env da aplicação, se houver; senão a IAM role da instância.
+# Sem este export a AWS CLI só procura a role — e no servidor único de Mumbai não há role
+# (2026-12-10: o primeiro backup gerou o dump e falhou no envio, "Unable to locate
+# credentials"). Mesmo motivo de App\Support\Aws\Credenciais no PHP.
+CHAVE=$(ler_env AWS_ACCESS_KEY_ID)
+if [ -n "$CHAVE" ]; then
+  export AWS_ACCESS_KEY_ID="$CHAVE"
+  export AWS_SECRET_ACCESS_KEY="$(ler_env AWS_SECRET_ACCESS_KEY)"
+fi
 
 mkdir -p "$LOCAL"
 AGORA=$(date -u +%Y-%m-%d_%H)
