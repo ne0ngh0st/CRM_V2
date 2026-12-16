@@ -172,8 +172,9 @@ class CatalogoDeExportacoes
 
     private function pedidosEmitidos(Request $request): PlanoDeExportacao
     {
-        $ano = (int) ($request->integer('ano') ?: now()->year);
-        $mes = max(1, min(12, (int) ($request->integer('mes') ?: now()->month)));
+        // "2026-3" para um mês, "2026-1a12" para um período.
+        [$ano, $mesDe, $mesAte] = PedidoController::periodoDeEmitidos($request);
+        $mes = $mesDe === $mesAte ? (string) $mesDe : "{$mesDe}a{$mesAte}";
 
         $query = app(PedidoController::class)->listaQueryEmitidos($request)
             ->with(['cliente:id,razao_social,cnpj', 'itens:id,pedido_id,tes,conta_venda'])

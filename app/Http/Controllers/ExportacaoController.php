@@ -115,6 +115,9 @@ class ExportacaoController extends Controller
             'modo' => 'Modo',
             'ano' => 'Ano',
             'mes' => 'Mês',
+            'mes_de' => 'Mês (de)',
+            'mes_ate' => 'Mês (até)',
+            'faturamento' => 'Faturamento',
             'categoria' => 'Categoria',
             'recurso' => 'Aba',
             'ordenar' => 'Ordenação',
@@ -147,6 +150,10 @@ class ExportacaoController extends Controller
             // Operação: o rótulo do filtro, nunca a chave (`transferencia`).
             if ($chave === 'operacao') {
                 $valor = collect(\App\Services\Pedidos\TipoOperacao::opcoesDoFiltro())->firstWhere('valor', $valor)['rotulo'] ?? $valor;
+            }
+
+            if ($chave === 'faturamento') {
+                $valor = ['faturado' => 'Faturados', 'aberto' => 'Em aberto'][$valor] ?? $valor;
             }
 
             $itens[] = [

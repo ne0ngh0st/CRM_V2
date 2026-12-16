@@ -39,7 +39,8 @@ const MESES = [
 
 const filtros = reactive({
     ano: String(props.filtros.ano),
-    mes: String(props.filtros.mes),
+    mes_de: String(props.filtros.mes_de),
+    mes_ate: String(props.filtros.mes_ate),
     busca: props.filtros.busca || '',
     faturamento: props.filtros.faturamento || '',
     operacao: props.filtros.operacao || 'venda',
@@ -68,10 +69,31 @@ function setFaturamento(valor) {
     aplicarFiltros();
 }
 
+/*
+ * Período invertido (De depois de Até) é desvirado no servidor; aqui o outro campo só
+ * acompanha, para a tela não mostrar "Dezembro a Janeiro" com dados de janeiro a dezembro.
+ */
+function setMes(campo, valor) {
+    filtros[campo] = valor;
+    if (Number(filtros.mes_de) > Number(filtros.mes_ate)) {
+        if (campo === 'mes_de') filtros.mes_ate = valor;
+        else filtros.mes_de = valor;
+    }
+    aplicarFiltros();
+}
+
+function anoInteiro() {
+    filtros.mes_de = '1';
+    filtros.mes_ate = '12';
+    aplicarFiltros();
+}
+
 function limparFiltros() {
+    const mesAtual = String(new Date().getMonth() + 1);
     Object.assign(filtros, {
         ano: String(new Date().getFullYear()),
-        mes: String(new Date().getMonth() + 1),
+        mes_de: mesAtual,
+        mes_ate: mesAtual,
         busca: '',
         faturamento: '',
         operacao: 'venda',
@@ -83,7 +105,7 @@ function limparFiltros() {
 }
 
 /*
- * `ano`/`mes` estão de fora: são estruturais (sempre têm valor), então contá-los faria o
+ * `ano`/`mes_de`/`mes_ate` estão de fora: são estruturais (sempre têm valor), então contá-los faria o
  * badge nascer em "2" com a tela intocada — e a única leitura possível seria "há dois
  * filtros que eu não pedi". Quem declara o período é o subtítulo do PageHero.
  */
@@ -163,8 +185,28 @@ const periodoLabel = computed(() => {
                             <option v-for="a in opcoes.anos" :key="a" :value="String(a)">{{ a }}</option>
                         </FilterField>
 
-                        <FilterField label="Mês" :model-value="filtros.mes" @update:model-value="(v) => { filtros.mes = v; aplicarFiltros(); }">
+                        <FilterField label="De" :model-value="filtros.mes_de" @update:model-value="(v) => setMes('mes_de', v)">
                             <option v-for="m in MESES" :key="m.value" :value="String(m.value)">{{ m.label }}</option>
+                        </FilterField>
+
+                        <FilterField label="Até" :model-value="filtros.mes_ate" @update:model-value="(v) => setMes('mes_ate', v)">
+                            <option v-for="m in MESES" :key="m.value" :value="String(m.value)">{{ m.label }}</option>
+                        </FilterField>
+
+                        <button
+                            v-if="filtros.mes_de !== '1' || filtros.mes_ate !== '12'"
+                            type="button"
+                            class="min-h-11 rounded border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 sm:min-h-0 sm:self-end"
+                            @click="anoInteiro"
+                        >
+                            Ano inteiro
+                        </button>
+
+                        <!-- Mesmo filtro dos tiles Emitidos/Faturados/Ainda abertos: os dois mexem em `faturamento`. -->
+                        <FilterField label="Faturamento" :model-value="filtros.faturamento" @update:model-value="(v) => { filtros.faturamento = v; aplicarFiltros(); }">
+                            <option value="">Todos</option>
+                            <option value="faturado">Faturados</option>
+                            <option value="aberto">Ainda abertos</option>
                         </FilterField>
 
                         <!--

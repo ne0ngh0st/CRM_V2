@@ -271,9 +271,7 @@ class PedidoController extends Controller
         $scope = $this->scopeResolver->resolveDaRequest($user, $request);
         $codVendedores = $scope['codVendedores'];
 
-        $ano = (int) ($request->integer('ano') ?: now()->year);
-        $mes = (int) ($request->integer('mes') ?: now()->month);
-        $mes = max(1, min(12, $mes));
+        [$ano, $mesDe, $mesAte] = self::periodoDeEmitidos($request);
         $busca = trim((string) $request->string('busca'));
         $faturamento = (string) $request->string('faturamento'); // '' | faturado | aberto
         if (! in_array($faturamento, ['faturado', 'aberto'], true)) {
@@ -282,7 +280,7 @@ class PedidoController extends Controller
         $ordenar = (string) $request->string('ordenar') ?: 'data_pedido_desc';
         $operacao = TipoOperacao::doFiltro((string) $request->string('operacao'));
 
-        [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mes, $mes);
+        [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mesDe, $mesAte);
 
         // KPIs no período (sem filtro faturamento da listagem — chips continuam corretos).
         // A operação ENTRA: com o padrão "venda", o valor é o mesmo do Painel e do /metas.
@@ -351,11 +349,12 @@ class PedidoController extends Controller
             'periodo' => [
                 'inicio' => $inicio,
                 'fim' => $fim,
-                'd1' => $ano === (int) now()->year && $mes === (int) now()->month,
+                'd1' => $ano === (int) now()->year && $mesAte === (int) now()->month,
             ],
             'filtros' => [
                 'ano' => $ano,
-                'mes' => $mes,
+                'mes_de' => $mesDe,
+                'mes_ate' => $mesAte,
                 'busca' => $busca,
                 'faturamento' => $faturamento,
                 'ordenar' => $ordenar,
@@ -374,20 +373,43 @@ class PedidoController extends Controller
         return $this->entregarPlanilha('pedidos-emitidos', $request);
     }
 
-    /** Escopo (cod_vendedor) + período (ano/mes) + busca/faturamento. Usado por emitidos() (lista) e exportarEmitidos(). */
+    /**
+     * Período de /pedidos-emitidos: ano + mês inicial e final (`mes_de`/`mes_ate`).
+     *
+     * Um lugar só porque três pontos precisam da MESMA resposta: a tela, a query da
+     * listagem/Excel e o nome do arquivo no CatalogoDeExportacoes (Regra de ouro nº 8).
+     * `mes` (o parâmetro antigo, um mês só) continua valendo para link salvo.
+     * Período invertido (dez → jan) é desvirado em vez de devolver lista vazia.
+     *
+     * @return array{0: int, 1: int, 2: int} [ano, mesDe, mesAte]
+     */
+    public static function periodoDeEmitidos(Request $request): array
+    {
+        $ano = (int) ($request->integer('ano') ?: now()->year);
+        $mesUnico = (int) ($request->integer('mes') ?: now()->month);
+        $mesDe = max(1, min(12, (int) ($request->integer('mes_de') ?: $mesUnico)));
+        $mesAte = max(1, min(12, (int) ($request->integer('mes_ate') ?: $mesUnico)));
+
+        if ($mesDe > $mesAte) {
+            [$mesDe, $mesAte] = [$mesAte, $mesDe];
+        }
+
+        return [$ano, $mesDe, $mesAte];
+    }
+
+    /** Escopo (cod_vendedor) + período (ano, mês de/até) + busca/faturamento. Usado por emitidos() (lista) e exportarEmitidos(). */
     protected function baseQueryEmitidos(Request $request): Builder
     {
         $scope = $this->scopeResolver->resolveDaRequest($request->user(), $request);
 
-        $ano = (int) ($request->integer('ano') ?: now()->year);
-        $mes = max(1, min(12, (int) ($request->integer('mes') ?: now()->month)));
+        [$ano, $mesDe, $mesAte] = self::periodoDeEmitidos($request);
         $busca = trim((string) $request->string('busca'));
         $faturamento = (string) $request->string('faturamento');
         if (! in_array($faturamento, ['faturado', 'aberto'], true)) {
             $faturamento = '';
         }
 
-        [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mes, $mes);
+        [$inicio, $fim] = $this->metaRanking->intervaloDatas($ano, $mesDe, $mesAte);
 
         $query = Pedido::query()->whereBetween('data_pedido', [$inicio, $fim])
             ->daOperacao(TipoOperacao::doFiltro((string) $request->string('operacao')));
