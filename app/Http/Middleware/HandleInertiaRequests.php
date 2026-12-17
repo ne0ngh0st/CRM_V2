@@ -45,6 +45,11 @@ class HandleInertiaRequests extends Middleware
                 // já vieram para `roles` acima.
                 'usaIa' => (bool) $request->user()?->can('usar-ia'),
             ],
+            // Logo do dia (normal ou de Natal). Decidido em App\Support\Marca, sem query.
+            'marca' => [
+                'logo' => '/'.\App\Support\Marca::logo(),
+                'logoBranco' => '/'.\App\Support\Marca::logoBranco(),
+            ],
             // Usado por telas que precisam saber o id do registro recém-criado pra
             // continuar operando nele (ex.: anexar imagens à faca logo após cadastrar).
             'flash' => [

@@ -5,7 +5,7 @@
 --}}
 @php
     $fontes = public_path('fonts/inter');
-    $logo = public_path('images/autopel-logo.png');
+    $logo = public_path(\App\Support\Marca::logo());
     $brl = fn ($v) => 'R$ ' . number_format((float) $v, 2, ',', '.');
     $usd = fn ($v) => 'US$ ' . number_format((float) $v, 2, ',', '.');
 

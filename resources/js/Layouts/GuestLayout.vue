@@ -17,7 +17,7 @@ import { Link } from '@inertiajs/vue3';
 
             <Link href="/" class="relative z-10 self-start">
                 <img
-                    src="/images/autopel-logo-white.png"
+                    :src="$page.props.marca.logoBranco"
                     alt="Autopel"
                     class="h-12 w-auto md:h-16"
                 />

@@ -16,7 +16,7 @@
 --}}
 @php
     $fontes = public_path('fonts/inter');
-    $logo = public_path('images/autopel-logo.png');
+    $logo = public_path(\App\Support\Marca::logo());
     $ehProduto = $orcamento->tipo_produto_servico === 'produto';
     // Orçamento com mais de um tipo de venda mostra o tipo embaixo da descrição (o cliente
     // recebe notas separadas).

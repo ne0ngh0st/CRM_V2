@@ -36,7 +36,7 @@ const numeroFormatado = () => (props.orcamentoId ? String(props.orcamentoId).pad
 <template>
     <article class="mx-auto w-full max-w-[1180px] border border-gray-300 bg-white px-8 py-7 font-doc shadow-sm">
         <header class="flex items-start justify-between gap-6">
-            <img src="/images/autopel-logo.png" alt="Autopel Soluções" class="h-11 w-auto shrink-0" />
+            <img :src="$page.props.marca.logo" alt="Autopel Soluções" class="h-11 w-auto shrink-0" />
             <div class="text-right">
                 <p class="text-[0.95rem] font-bold leading-tight text-navy">Autopel Soluções</p>
                 <p class="text-[0.7rem] text-gray-500">CNPJ 06.698.091/0005-90</p>

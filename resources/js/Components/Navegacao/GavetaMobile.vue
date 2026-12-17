@@ -105,7 +105,7 @@ onUnmounted(() => {
             aria-label="Menu"
         >
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-3">
-                <img src="/images/autopel-logo-white.png" alt="Autopel" class="h-8 w-auto" />
+                <img :src="$page.props.marca.logoBranco" alt="Autopel" class="h-8 w-auto" />
 
                 <!-- 44px de alvo: é o botão de escapar, e errar nele prende a pessoa aqui. -->
                 <button

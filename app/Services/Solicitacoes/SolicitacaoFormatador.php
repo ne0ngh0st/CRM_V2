@@ -32,8 +32,8 @@ class SolicitacaoFormatador
 
     public static function logoPath(): ?string
     {
-        $logoColorido = public_path('images/autopel-logo.png');
-        $logoBranco = public_path('images/autopel-logo-white.png');
+        $logoColorido = public_path(\App\Support\Marca::logo());
+        $logoBranco = public_path(\App\Support\Marca::logoBranco());
 
         return file_exists($logoColorido) ? $logoColorido : (file_exists($logoBranco) ? $logoBranco : null);
     }

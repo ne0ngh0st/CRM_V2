@@ -5,7 +5,7 @@
 --}}
 @php
     $fontes = public_path('fonts/inter');
-    $logo = public_path('images/autopel-logo.png');
+    $logo = public_path(\App\Support\Marca::logo());
     $brl = fn ($v) => 'R$ ' . number_format((float) $v, 2, ',', '.');
     $data = fn ($v) => $v ? \Illuminate\Support\Carbon::parse($v)->format('d/m/Y') : '—';
 @endphp
